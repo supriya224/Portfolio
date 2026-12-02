@@ -186,7 +186,7 @@ export default function WorkPage() {
                         loading="lazy"
                         className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                       />
-                      <div className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-neutral-950 opacity-0 shadow-md backdrop-blur transition-all duration-300 group-hover:opacity-100 dark:bg-black/85 dark:text-white">
+                      <div className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-black/15 bg-neutral-950/90 text-white opacity-0 shadow-md backdrop-blur transition-all duration-300 group-hover:opacity-100 dark:border-white/20 dark:bg-neutral-900/95 dark:text-amber-400">
                         <ArrowUpRight size={14} strokeWidth={2} />
                       </div>
                     </div>

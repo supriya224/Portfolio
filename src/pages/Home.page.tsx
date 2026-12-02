@@ -29,8 +29,21 @@ interface FlagshipProject {
 
 const FLAGSHIP_PROJECTS: FlagshipProject[] = [
   {
-    id: "volvo",
+    id: "late-rides",
     number: "01",
+    title: "LATE Rides — Ride Booking & Carpooling App",
+    category: "Mobile Product Design / Live on Google Play Store",
+    classification: PROF_WORK,
+    role: "End-to-End UX/UI & Product Designer (Freelance)",
+    problem:
+      "I worked on this freelance project for 3 months from day one—understanding the product idea, creating the logo and brand colors (#FFB200), and designing 78+ screens for instant ride booking, carpooling, and Driver Mode. The app is now live on the Google Play Store.",
+    image: "/late-rides-hero.jpg",
+    link: "/late-rides",
+    tags: ["Live on Play Store", "Brand Identity", "78+ Screens", "Instant & Carpool"]
+  },
+  {
+    id: "volvo",
+    number: "02",
     title: "Volvo Partner Connect 2.0",
     category: "Enterprise SaaS / B2B Product Design",
     classification: PROF_WORK,
@@ -43,7 +56,7 @@ const FLAGSHIP_PROJECTS: FlagshipProject[] = [
   },
   {
     id: "fire",
-    number: "02",
+    number: "03",
     title: "Fire Detection Live App",
     category: "AI Product / Industrial UX",
     classification: PROF_WORK,
@@ -56,7 +69,7 @@ const FLAGSHIP_PROJECTS: FlagshipProject[] = [
   },
   {
     id: "car-3d",
-    number: "03",
+    number: "04",
     title: "3D Vehicle Configurator & Real-Time X-Ray Diagnostics",
     category: "Interactive 3D / Web Experience & Frontend",
     classification: PROF_WORK,
@@ -69,7 +82,7 @@ const FLAGSHIP_PROJECTS: FlagshipProject[] = [
   },
   {
     id: "eduhire",
-    number: "04",
+    number: "05",
     title: "EduHire",
     category: "AI-Powered E-Learning / Mobile Product Design",
     classification: INDEP_PROJECT,
@@ -82,7 +95,7 @@ const FLAGSHIP_PROJECTS: FlagshipProject[] = [
   },
   {
     id: "audire",
-    number: "05",
+    number: "06",
     title: "Audire",
     category: "AI Text-to-Speech / Mobile Product Design",
     classification: INDEP_PROJECT,
@@ -207,7 +220,21 @@ export default function HomePage() {
             </h1>
 
             <p className="mt-4 max-w-3xl text-base sm:text-xl font-normal text-neutral-600 dark:text-neutral-300 leading-relaxed font-sans">
-              Hi, I&apos;m Supriya — a Product Designer based in Bangalore with a background in frontend development. I work on enterprise SaaS dashboards, B2B platforms, and AI applications.
+              Hi, I&apos;m Supriya — a Product Designer based in Bangalore with a background in frontend development. I work on enterprise SaaS dashboards, B2B platforms, AI tools, and consumer mobile apps — including{" "}
+              <Link
+                to="/late-rides"
+                className="font-medium text-neutral-950 dark:text-white underline decoration-amber-500/70 underline-offset-4 hover:decoration-amber-500">
+                LATE Rides
+              </Link>
+              , an end-to-end ride-booking and carpooling app live on the{" "}
+              <a
+                href="https://play.google.com/store/apps/details?id=com.late.rides"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-neutral-950 dark:text-white underline decoration-emerald-500/70 underline-offset-4 hover:decoration-emerald-500">
+                Google Play Store
+              </a>
+              .
             </p>
 
             <p className="mt-2.5 max-w-3xl text-sm sm:text-base text-neutral-500 dark:text-neutral-400 leading-relaxed">
@@ -285,7 +312,7 @@ export default function HomePage() {
             <Link
               to="/selected-work"
               className="group inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-neutral-500 transition-colors hover:text-black dark:hover:text-white">
-              <span>EXPLORE ALL 5 CASE STUDIES</span>
+              <span>EXPLORE ALL 6 CASE STUDIES</span>
               <ArrowUpRight
                 size={15}
                 className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
@@ -316,7 +343,7 @@ export default function HomePage() {
                           loading="lazy"
                           className="h-full w-full object-contain rounded transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                         />
-                        <div className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-neutral-950 opacity-0 shadow-md backdrop-blur transition-all duration-300 group-hover:opacity-100 dark:bg-black/85 dark:text-white">
+                        <div className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-black/15 bg-neutral-950/90 text-white opacity-0 shadow-md backdrop-blur transition-all duration-300 group-hover:opacity-100 dark:border-white/20 dark:bg-neutral-900/95 dark:text-amber-400">
                           <ArrowUpRight size={15} strokeWidth={2} />
                         </div>
                       </div>

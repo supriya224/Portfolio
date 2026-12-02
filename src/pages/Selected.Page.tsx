@@ -19,6 +19,18 @@ interface FlagshipProject {
 const flagshipProjects: FlagshipProject[] = [
   {
     number: "01",
+    title: "LATE Rides — Ride Booking & Carpooling App",
+    category: "Mobile Product Design / Live on Google Play Store",
+    classification: PROF_WORK,
+    role: "End-to-End UX/UI & Product Designer (Freelance)",
+    problem:
+      "I worked on this freelance project for 3 months from day one—understanding the product idea, creating the logo and brand colors (#FFB200), and designing 78+ screens for instant ride booking, carpooling, and Driver Mode. The app is now live on the Google Play Store.",
+    image: "/late-rides-hero.jpg",
+    link: "/late-rides",
+    tags: ["Live on Play Store", "Brand Identity", "78+ Screens", "Instant & Carpool"]
+  },
+  {
+    number: "02",
     title: "Volvo Partner Connect 2.0",
     category: "Enterprise SaaS / B2B Product Design",
     classification: PROF_WORK,
@@ -30,7 +42,7 @@ const flagshipProjects: FlagshipProject[] = [
     tags: ["PDP Workflows", "Dealer Investment", "Scorecards", "DFHM Analytics"]
   },
   {
-    number: "02",
+    number: "03",
     title: "Fire Detection Live App",
     category: "AI Product / Industrial UX",
     classification: PROF_WORK,
@@ -42,7 +54,7 @@ const flagshipProjects: FlagshipProject[] = [
     tags: ["Spatial Floor Plan", "Thermal Camera Feeds", "Confidence Scores", "Quick Dispatch"]
   },
   {
-    number: "03",
+    number: "04",
     title: "3D Vehicle Configurator & Real-Time X-Ray Diagnostics",
     category: "Interactive 3D / Web Experience & Frontend",
     classification: PROF_WORK,
@@ -54,7 +66,7 @@ const flagshipProjects: FlagshipProject[] = [
     tags: ["WebGL 3D Experience", "Dual-Mode Shaders", "Component Hotspots", "Frontend Code"]
   },
   {
-    number: "04",
+    number: "05",
     title: "EduHire",
     category: "AI-Powered E-Learning / Mobile Product Design",
     classification: INDEP_PROJECT,
@@ -66,7 +78,7 @@ const flagshipProjects: FlagshipProject[] = [
     tags: ["AI Chat Guidance", "Skill Assessments", "Mobile Design", "Learning Paths"]
   },
   {
-    number: "05",
+    number: "06",
     title: "Audire",
     category: "AI Text-to-Speech / Mobile Product Design",
     classification: INDEP_PROJECT,
@@ -87,7 +99,7 @@ export default function SelectedWork() {
         <section className="px-6 pb-10 pt-12 sm:px-12 sm:pt-16 lg:px-16 border-b border-black/[0.08] dark:border-white/[0.08]">
           <div className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.2em] text-neutral-500 dark:text-neutral-400">
             <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
-            <span>SELECTED WORK · 5 CORE CASE STUDIES</span>
+            <span>SELECTED WORK · 6 CORE CASE STUDIES</span>
           </div>
 
           <h1 className="mt-5 max-w-4xl font-serif text-4xl leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl font-normal text-neutral-950 dark:text-white">
@@ -97,7 +109,7 @@ export default function SelectedWork() {
           </h1>
 
           <p className="mt-4 max-w-2xl text-base sm:text-lg leading-relaxed text-neutral-600 dark:text-neutral-400">
-            A curated collection of 5 flagship projects covering enterprise SaaS, live industrial floor maps, interactive 3D WebGL platforms, and mobile apps.
+            A curated collection of 6 flagship projects covering a live Google Play Store mobility app, enterprise SaaS, live industrial floor maps, interactive 3D WebGL platforms, and mobile apps.
           </p>
 
           <div className="mt-5 flex flex-wrap items-center gap-3 text-xs font-mono text-neutral-500 dark:text-neutral-400">
@@ -139,7 +151,7 @@ export default function SelectedWork() {
                       />
 
                       {/* Hover Arrow Overlay */}
-                      <div className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-neutral-950 opacity-0 shadow-lg backdrop-blur transition-all duration-300 group-hover:opacity-100 dark:bg-black/85 dark:text-white">
+                      <div className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-black/15 bg-neutral-950/90 text-white opacity-0 shadow-lg backdrop-blur transition-all duration-300 group-hover:opacity-100 dark:border-white/20 dark:bg-neutral-900/95 dark:text-amber-400">
                         <ArrowUpRight size={16} strokeWidth={2} />
                       </div>
                     </div>

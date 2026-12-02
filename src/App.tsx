@@ -15,6 +15,7 @@ import Car3DDesign from "./components/Car3D";
 import AdvitiixPlatform from "./components/Advitiix";
 import ModelPipeline from "./components/ModelPipeline";
 import Audire from "./components/Audire";
+import LateRides from "./components/LateRides";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -36,6 +37,7 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/work" element={<WorkPage />} />
         <Route path="/selected-work" element={<SelectedWork />} />
+        <Route path="/late-rides" element={<LateRides />} />
         <Route path="/volvo" element={<VolvoPartnerConnect />} />
         <Route path="/car-3d" element={<Car3DDesign />} />
         <Route path="/advitiix" element={<AdvitiixPlatform />} />
