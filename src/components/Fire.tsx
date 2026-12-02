@@ -17,7 +17,7 @@ const getSectionTag = (label: string) => `// ${label}`;
 
 export default function Fire() {
   const resumeUrl =
-    "https://drive.google.com/file/d/1NUZyCR1y4WqBA25RMbUZXfOT6MMC8GjE/view?usp=sharing";
+    "https://drive.google.com/file/d/16aIW0JW7OLZT10-j0VBp9X_Y5WInYsvL/view?usp=sharing";
 
   return (
     <main className="min-h-screen bg-[#faf8f5] text-neutral-900 transition-colors duration-300 dark:bg-[#0c0c0c] dark:text-neutral-100">

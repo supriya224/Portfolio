@@ -19,7 +19,7 @@ import { Link } from "react-router-dom";
 const getSectionTag = (label: string) => `// ${label}`;
 const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.late.rides";
 const RESUME_URL =
-  "https://drive.google.com/file/d/1NUZyCR1y4WqBA25RMbUZXfOT6MMC8GjE/view?usp=sharing";
+  "https://drive.google.com/file/d/16aIW0JW7OLZT10-j0VBp9X_Y5WInYsvL/view?usp=sharing";
 
 const TAB_ACTIVE =
   "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 font-semibold shadow-sm";

@@ -56,7 +56,7 @@ export default function Car3DDesign() {
   const [selectedSystem, setSelectedSystem] = useState(0);
 
   const resumeUrl =
-    "https://drive.google.com/file/d/1NUZyCR1y4WqBA25RMbUZXfOT6MMC8GjE/view?usp=sharing";
+    "https://drive.google.com/file/d/16aIW0JW7OLZT10-j0VBp9X_Y5WInYsvL/view?usp=sharing";
 
   const currentSystem = systems[selectedSystem];
 
