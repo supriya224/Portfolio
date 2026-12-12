@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowDownRight, ArrowUpRight, Code2 } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Code2, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.late.rides";
@@ -15,7 +15,7 @@ function FloatingHeroBadges({ reduceMotion }: { reduceMotion: boolean }) {
 
   return (
     <>
-      {/* Circular Portrait Overlapping Top-Left (No Border, Soft Glow & Shadow) */}
+      {/* Circular Portrait Overlapping Top-Left (Visible on Mobile & Desktop) */}
       <motion.div
         initial={reduceMotion ? false : { opacity: 0, scale: 0.85 }}
         animate={floatAnim(-6, 0)}
@@ -24,7 +24,7 @@ function FloatingHeroBadges({ reduceMotion }: { reduceMotion: boolean }) {
           scale: { duration: 0.7, delay: 0.2, ease: EASE_EDITORIAL },
           y: { duration: 4.5, repeat: Infinity, ease: "easeInOut" }
         }}
-        className="hidden sm:block absolute -top-12 left-[16%] z-10 h-24 w-24 md:h-28 md:w-28 overflow-hidden rounded-full"
+        className="block absolute -top-9 left-[4%] sm:-top-12 sm:left-[16%] z-10 h-14 w-14 sm:h-24 sm:w-24 md:h-28 md:w-28 overflow-hidden rounded-full"
         style={{
           background: "linear-gradient(135deg, #0d9488, #2dd4bf)",
           boxShadow:
@@ -33,7 +33,7 @@ function FloatingHeroBadges({ reduceMotion }: { reduceMotion: boolean }) {
         <img src="/about.jpeg" alt="Supriya Maurya" className="h-full w-full object-cover" />
       </motion.div>
 
-      {/* Larger Code Icon Badge Overlapping Top-Right (No Border, Shining Glow & Shadow) */}
+      {/* Code Icon Badge Overlapping Top-Right (Visible on Mobile & Desktop) */}
       <motion.div
         aria-hidden="true"
         initial={reduceMotion ? false : { opacity: 0, scale: 0.85 }}
@@ -45,19 +45,43 @@ function FloatingHeroBadges({ reduceMotion }: { reduceMotion: boolean }) {
           rotate: { duration: 4.1, repeat: Infinity, ease: "easeInOut" }
         }}
         title="Design + Frontend Code"
-        className="hidden sm:flex absolute -top-8 right-[7%] md:right-[9%] z-10 h-16 w-16 md:h-20 md:w-20 items-center justify-center rounded-[22px] bg-[#1a1a1d] text-teal-300"
+        className="flex absolute -top-7 right-[4%] sm:-top-8 sm:right-[7%] md:right-[9%] z-10 h-11 w-11 sm:h-16 sm:w-16 md:h-20 md:w-20 items-center justify-center rounded-2xl sm:rounded-[22px] bg-[#1a1a1d] text-teal-300"
         style={{
           boxShadow:
             "0 22px 44px -8px rgba(0,0,0,0.82), 0 0 28px rgba(45,212,191,0.3), inset 0 1px 1px rgba(255,255,255,0.12)"
         }}>
         <Code2
-          size={30}
+          className="h-5 w-5 sm:h-[30px] sm:w-[30px]"
           strokeWidth={2}
           style={{ filter: "drop-shadow(0 0 12px rgba(45,212,191,0.7))" }}
         />
       </motion.div>
 
-      {/* Large Glowing Figma Icon Badge Overlapping Bottom-Right (No Border, Shining Glow & Shadow) */}
+      {/* AI Sparkles Icon Badge Overlapping Bottom-Left (Visible on Mobile & Desktop) */}
+      <motion.div
+        aria-hidden="true"
+        initial={reduceMotion ? false : { opacity: 0, scale: 0.85 }}
+        animate={floatAnim(-5, -3)}
+        transition={{
+          opacity: { duration: 0.7, delay: 0.35, ease: EASE_EDITORIAL },
+          scale: { duration: 0.7, delay: 0.35, ease: EASE_EDITORIAL },
+          y: { duration: 4.4, repeat: Infinity, ease: "easeInOut" },
+          rotate: { duration: 4.4, repeat: Infinity, ease: "easeInOut" }
+        }}
+        title="AI-Assisted Product Design"
+        className="flex absolute -bottom-6 left-[3%] sm:-bottom-6 sm:left-[6%] z-10 h-11 w-11 sm:h-16 sm:w-16 md:h-20 md:w-20 items-center justify-center rounded-2xl sm:rounded-[22px] bg-[#1a1a1d] text-violet-300"
+        style={{
+          boxShadow:
+            "0 22px 44px -8px rgba(0,0,0,0.82), 0 0 28px rgba(167,139,250,0.3), inset 0 1px 1px rgba(255,255,255,0.12)"
+        }}>
+        <Sparkles
+          className="h-5 w-5 sm:h-7 sm:w-7"
+          strokeWidth={1.9}
+          style={{ filter: "drop-shadow(0 0 12px rgba(167,139,250,0.7))" }}
+        />
+      </motion.div>
+
+      {/* Large Glowing Figma Icon Badge Overlapping Bottom-Right (Visible on Mobile & Desktop) */}
       <motion.a
         href={FIGMA_URL}
         target="_blank"
@@ -73,7 +97,7 @@ function FloatingHeroBadges({ reduceMotion }: { reduceMotion: boolean }) {
           y: { duration: 4.2, repeat: Infinity, ease: "easeInOut" },
           rotate: { duration: 4.2, repeat: Infinity, ease: "easeInOut" }
         }}
-        className="hidden sm:flex absolute -bottom-6 right-[2%] md:right-[4%] z-10 h-20 w-20 md:h-24 md:w-24 items-center justify-center rounded-[24px] bg-[#1b1b1e]"
+        className="flex absolute -bottom-6 right-[3%] sm:-bottom-6 sm:right-[2%] md:right-[4%] z-10 h-12 w-12 sm:h-20 sm:w-20 md:h-24 md:w-24 items-center justify-center rounded-2xl sm:rounded-[24px] bg-[#1b1b1e]"
         style={{
           boxShadow:
             "0 24px 48px -8px rgba(0,0,0,0.88), 0 0 32px rgba(26,188,254,0.25), inset 0 1px 1px rgba(255,255,255,0.12)"
@@ -87,11 +111,9 @@ function FloatingHeroBadges({ reduceMotion }: { reduceMotion: boolean }) {
           }}
         />
         <svg
-          width="38"
-          height="54"
           viewBox="0 0 38 57"
           fill="none"
-          className="relative z-10"
+          className="relative z-10 h-7 w-5 sm:h-[54px] sm:w-[38px]"
           style={{ filter: "drop-shadow(0 0 10px rgba(255,255,255,0.28))" }}>
           <path d="M19 28.5A9.5 9.5 0 1 1 28.5 19 9.5 9.5 0 0 1 19 28.5z" fill="#1ABCFE" />
           <path d="M9.5 47.5A9.5 9.5 0 0 1 19 38v9.5a9.5 9.5 0 0 1-9.5 0z" fill="#0ACF83" />
@@ -134,7 +156,7 @@ export default function Hero() {
           <span>Available for work</span>
         </motion.div>
 
-        <div className="relative mt-6 inline-block select-none">
+        <div className="relative mt-11 sm:mt-6 inline-block select-none">
           <FloatingHeroBadges reduceMotion={reduceMotion} />
 
           <h1 className="font-sans font-black uppercase tracking-[-0.045em] leading-[0.84] text-[#0d0d0d] dark:text-[#f0eeea] text-[62px] sm:text-[118px] md:text-[152px] lg:text-[188px] xl:text-[208px]">
@@ -149,7 +171,7 @@ export default function Hero() {
 
         <motion.p
           {...fadeUp(0.25, 20)}
-          className="mt-5 font-serif italic text-3xl sm:text-5xl md:text-6xl font-light text-[#333333] dark:text-[#deddd9]">
+          className="mt-9 sm:mt-5 font-serif italic text-3xl sm:text-5xl md:text-6xl font-light text-[#333333] dark:text-[#deddd9]">
           with intention
         </motion.p>
 

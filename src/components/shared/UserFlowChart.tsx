@@ -1,4 +1,4 @@
-import React from "react";
+import { ArrowDown } from "lucide-react";
 
 export type FlowNodeKind = "pill" | "screen" | "diamond" | "io" | "system";
 
@@ -59,6 +59,24 @@ function FlowText({
   );
 }
 
+function getMobileNodeClasses(kind: FlowNodeKind, accent: "blue" | "amber"): string {
+  if (kind === "pill") {
+    return accent === "amber"
+      ? "rounded-full bg-[#D97706] text-white"
+      : "rounded-full bg-[#3B5BDB] text-white";
+  }
+  if (kind === "screen") {
+    return "rounded-xl bg-[#ECC93B] text-[#18181b]";
+  }
+  if (kind === "diamond") {
+    return "rounded-xl bg-[#F2852C] text-white border-2 border-dashed border-white/40";
+  }
+  if (kind === "io") {
+    return "rounded-xl bg-white dark:bg-[#1f2024] text-[#18181b] dark:text-[#f0eeea] border border-black/15 dark:border-white/15";
+  }
+  return "rounded-xl bg-[#18181b] dark:bg-[#27272a] text-white border border-white/10";
+}
+
 export default function UserFlowChart({
   viewBox,
   nodes,
@@ -70,10 +88,42 @@ export default function UserFlowChart({
 
   return (
     <div className="space-y-4">
-      <div className="w-full overflow-x-auto">
+      {/* Mobile Vertical Flowchart (< 640px) */}
+      <div className="sm:hidden flex flex-col items-center">
+        {nodes.map((node, idx) => {
+          const isLast = idx === nodes.length - 1;
+          return (
+            <div key={node.id} className="w-full flex flex-col items-center">
+              <div
+                className={`w-full max-w-[300px] px-4 py-3 text-center shadow-sm ${getMobileNodeClasses(
+                  node.kind,
+                  accent
+                )}`}>
+                {node.kind === "diamond" && (
+                  <span className="font-mono text-[9px] uppercase tracking-[0.18em] opacity-85 block mb-0.5">
+                    ◆ Decision
+                  </span>
+                )}
+                <p className="font-sans text-xs font-medium leading-snug">
+                  {node.label.join(" ")}
+                </p>
+              </div>
+
+              {!isLast && (
+                <div className="py-1.5 text-[#7c8594] dark:text-[#8e95a2]">
+                  <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Tablet & Desktop SVG Flowchart (>= 640px) */}
+      <div className="hidden sm:block w-full">
         <svg
           viewBox={viewBox}
-          className="w-full min-w-[680px] h-auto block"
+          className="w-full h-auto block"
           role="img"
           aria-label="User flow diagram">
           <defs>
@@ -191,7 +241,6 @@ export default function UserFlowChart({
               );
             }
 
-            // system
             return (
               <g key={node.id}>
                 <rect
