@@ -123,7 +123,7 @@ function CaseStudySectionBlock({
   return (
     <section
       id={section.id}
-      className="px-6 py-14 sm:px-10 sm:py-20 lg:px-14 md:pl-24 border-t border-black/[0.08] dark:border-[#1e1e21]">
+      className="px-6 py-14 sm:px-10 sm:py-20 lg:px-14 border-t border-black/[0.08] dark:border-[#1e1e21]">
       <div className="mx-auto max-w-[1160px] grid gap-10 lg:grid-cols-12 lg:items-start">
         {/* Left: Sticky Editorial Serif Heading */}
         <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-3">
@@ -226,7 +226,7 @@ export default function EditorialCaseStudy({
       {/* =====================================================
           HERO HEADER & METADATA
       ====================================================== */}
-      <header className="px-6 pt-10 pb-12 sm:px-10 sm:pt-14 sm:pb-16 lg:px-14 md:pl-24">
+      <header className="px-6 pt-10 pb-12 sm:px-10 sm:pt-14 sm:pb-16 lg:px-14">
         <div className="mx-auto max-w-[1160px]">
           <Link
             to="/selected-work"
@@ -338,7 +338,7 @@ export default function EditorialCaseStudy({
       {/* =====================================================
           NEXT PROJECT CARD
       ====================================================== */}
-      <section className="px-6 py-16 sm:px-10 sm:py-20 lg:px-14 md:pl-24 border-t border-black/[0.08] dark:border-[#1e1e21]">
+      <section className="px-6 py-16 sm:px-10 sm:py-20 lg:px-14 border-t border-black/[0.08] dark:border-[#1e1e21]">
         <div className="mx-auto max-w-[1160px]">
           <Link
             to={nextProject.link}

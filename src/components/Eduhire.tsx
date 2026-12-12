@@ -483,7 +483,42 @@ export default function EduHire() {
                 </div>
               </div>
 
-              <div className="overflow-x-auto">
+              {/* Mobile Card List (< 640px) */}
+              <div className="sm:hidden space-y-3">
+                {COMPETITIVE_ROWS.map((row) => (
+                  <div
+                    key={row.key}
+                    className="rounded-xl bg-[#f7f5f2] dark:bg-[#1b1b1e] p-3.5 space-y-2.5 border border-black/[0.05] dark:border-white/[0.06]">
+                    <p className="font-sans text-xs font-medium text-[#0d0d0d] dark:text-[#f0eeea]">
+                      {row.label}
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {COMPETITORS.map((comp) => (
+                        <div
+                          key={`${row.key}-m-${comp.name}`}
+                          className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 ${
+                            comp.highlight
+                              ? "bg-blue-600/10 dark:bg-blue-400/10 border border-blue-600/25 dark:border-blue-400/25"
+                              : "bg-white dark:bg-[#131315]"
+                          }`}>
+                          <span
+                            className={`font-mono text-[10px] ${
+                              comp.highlight
+                                ? "text-blue-600 dark:text-blue-400 font-semibold"
+                                : "text-[#525252] dark:text-[#9c9b98]"
+                            }`}>
+                            {comp.name}
+                          </span>
+                          <SupportBadge level={comp.scores[row.key]} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table (>= 640px) */}
+              <div className="hidden sm:block overflow-x-auto">
                 <table className="w-full min-w-[540px] border-collapse text-left">
                   <thead>
                     <tr className="border-b border-black/[0.08] dark:border-white/[0.08]">
@@ -736,6 +771,7 @@ export default function EduHire() {
                 edges={activeFlowGraph.edges}
                 markerId={`edu-arrow-${flowTab}`}
                 accent="blue"
+                brand="eduhire"
               />
             </div>
           )

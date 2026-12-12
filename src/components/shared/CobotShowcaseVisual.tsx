@@ -70,7 +70,7 @@ export default function CobotShowcaseVisual({ compact = false }: CobotShowcaseVi
             </div>
 
             {/* Simulated Inspection Part + Detection Boxes */}
-            <div className="relative my-2 flex-1 min-h-[90px] rounded border border-white/[0.06] bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.06),transparent_70%)] flex items-center justify-center gap-3 p-2">
+            <div className="relative my-2 flex-1 min-h-[90px] rounded border border-white/[0.06] bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.06),transparent_70%)] flex flex-wrap items-center justify-center gap-2 sm:gap-3 p-2">
               <div className="relative rounded border-2 border-emerald-400 bg-emerald-400/10 px-3 py-2">
                 <span className={`font-mono font-semibold text-emerald-300 block ${monoMd}`}>
                   OK · 99.4%

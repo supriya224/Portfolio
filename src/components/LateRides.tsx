@@ -341,30 +341,62 @@ export default function LateRides() {
               <ScreenProblemSolving items={LATE_SCREEN_SOLUTIONS} accent="amber" />
 
               {/* Competitive Analysis */}
-              <div className="rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#131315] p-5 sm:p-7 space-y-4 overflow-x-auto">
+              <div className="rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#131315] p-5 sm:p-7 space-y-4">
                 <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#787876] block">
                   COMPETITIVE ANALYSIS
                 </span>
-                <table className="w-full text-left text-xs min-w-[480px]">
-                  <thead>
-                    <tr className="border-b border-black/[0.08] dark:border-white/[0.08] font-mono text-[10px] uppercase tracking-wider text-[#787876]">
-                      <th className="pb-2.5">Platform</th>
-                      <th className="pb-2.5">Instant Ride</th>
-                      <th className="pb-2.5">Carpool</th>
-                      <th className="pb-2.5">Key Observation</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-black/[0.06] dark:divide-white/[0.06]">
-                    {COMPETITIVE_ROWS.map((row) => (
-                      <tr key={row.app} className="text-[#262626] dark:text-[#deddd9]">
-                        <td className="py-3 font-medium">{row.app}</td>
-                        <td className="py-3">{row.instant}</td>
-                        <td className="py-3">{row.carpool}</td>
-                        <td className="py-3 text-[#525252] dark:text-[#9c9b98]">{row.gap}</td>
+
+                {/* Mobile Card List (< 640px) */}
+                <div className="sm:hidden space-y-3">
+                  {COMPETITIVE_ROWS.map((row) => (
+                    <div
+                      key={row.app}
+                      className="rounded-xl bg-[#f7f5f2] dark:bg-[#1b1b1e] p-3.5 space-y-2 border border-black/[0.05] dark:border-white/[0.06]">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-sans text-sm font-medium text-[#0d0d0d] dark:text-[#f0eeea]">
+                          {row.app}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 font-mono text-[10px]">
+                        <div className="rounded-lg bg-white dark:bg-[#131315] px-2.5 py-1.5">
+                          <span className="text-[#787876] block">INSTANT</span>
+                          <span className="text-[#0d0d0d] dark:text-[#f0eeea] font-medium">{row.instant}</span>
+                        </div>
+                        <div className="rounded-lg bg-white dark:bg-[#131315] px-2.5 py-1.5">
+                          <span className="text-[#787876] block">CARPOOL</span>
+                          <span className="text-[#0d0d0d] dark:text-[#f0eeea] font-medium">{row.carpool}</span>
+                        </div>
+                      </div>
+                      <p className="text-xs text-[#525252] dark:text-[#9c9b98] leading-relaxed">
+                        {row.gap}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop Table (>= 640px) */}
+                <div className="hidden sm:block overflow-x-auto">
+                  <table className="w-full text-left text-xs min-w-[480px]">
+                    <thead>
+                      <tr className="border-b border-black/[0.08] dark:border-white/[0.08] font-mono text-[10px] uppercase tracking-wider text-[#787876]">
+                        <th className="pb-2.5">Platform</th>
+                        <th className="pb-2.5">Instant Ride</th>
+                        <th className="pb-2.5">Carpool</th>
+                        <th className="pb-2.5">Key Observation</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-black/[0.06] dark:divide-white/[0.06]">
+                      {COMPETITIVE_ROWS.map((row) => (
+                        <tr key={row.app} className="text-[#262626] dark:text-[#deddd9]">
+                          <td className="py-3 font-medium">{row.app}</td>
+                          <td className="py-3">{row.instant}</td>
+                          <td className="py-3">{row.carpool}</td>
+                          <td className="py-3 text-[#525252] dark:text-[#9c9b98]">{row.gap}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
 
               {/* Information Architecture */}

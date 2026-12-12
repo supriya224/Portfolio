@@ -107,7 +107,7 @@ export default function Services() {
   return (
     <section
       id="services"
-      className="px-6 pt-20 pb-12 sm:px-10 sm:pt-24 lg:px-14 md:pl-24">
+      className="px-6 pt-20 pb-12 sm:px-10 sm:pt-24 lg:px-14">
       <div className="mx-auto max-w-[1160px]">
         {/* Header */}
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end pb-12">

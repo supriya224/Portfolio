@@ -422,7 +422,7 @@ export default function ModelPipeline() {
                     </span>
                     <span className="font-mono text-[10px] text-[#787876]">FULL ACCESS</span>
                   </div>
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                     {[
                       "Dashboard",
                       "All Projects",

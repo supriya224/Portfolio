@@ -59,7 +59,7 @@ export default function SelectedWorks() {
   return (
     <section
       id="works"
-      className="px-6 py-20 sm:px-10 sm:py-24 lg:px-14 md:pl-24">
+      className="px-6 py-20 sm:px-10 sm:py-24 lg:px-14">
       <div className="mx-auto max-w-[1160px]">
         {/* Section Header matching Reference */}
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end pb-12">

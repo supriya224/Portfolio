@@ -393,7 +393,7 @@ function ToolkitSection({ reduceMotion }: { reduceMotion: boolean }) {
   const cardShift = useTransform(scrollYProgress, [0, 1], reduceMotion ? [0, 0] : [16, -16]);
 
   return (
-    <section ref={toolkitRef} className="px-6 py-16 sm:px-10 sm:py-24 lg:px-14 md:pl-24">
+    <section ref={toolkitRef} className="px-6 py-16 sm:px-10 sm:py-24 lg:px-14">
       <div className="mx-auto max-w-[1160px]">
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end pb-12">
           <motion.h2
@@ -489,7 +489,7 @@ function WorkflowSection({ reduceMotion }: { reduceMotion: boolean }) {
   const activeStep = WORKFLOW_STEPS[activeIndex];
 
   return (
-    <section className="px-6 py-16 sm:px-10 sm:py-24 lg:px-14 md:pl-24">
+    <section className="px-6 py-16 sm:px-10 sm:py-24 lg:px-14">
       <div className="mx-auto max-w-[1160px] grid gap-12 lg:grid-cols-12 lg:items-start">
         <motion.div
           initial={reduceMotion ? false : { opacity: 0, y: 20 }}
@@ -687,7 +687,7 @@ export default function AboutPage() {
       {/* =====================================================
           02. STATEMENT + KEY METRICS
       ====================================================== */}
-      <section className="px-6 py-16 sm:px-10 sm:py-24 lg:px-14 md:pl-24">
+      <section className="px-6 py-16 sm:px-10 sm:py-24 lg:px-14">
         <div className="mx-auto max-w-[1160px] grid gap-12 lg:grid-cols-12 lg:items-start">
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 24 }}
@@ -724,7 +724,7 @@ export default function AboutPage() {
       {/* =====================================================
           03. DESIGN PHILOSOPHY (SCROLL REVEAL ROWS)
       ====================================================== */}
-      <section className="px-6 py-16 sm:px-10 sm:py-24 lg:px-14 md:pl-24">
+      <section className="px-6 py-16 sm:px-10 sm:py-24 lg:px-14">
         <div className="mx-auto max-w-[1160px]">
           <motion.h2
             initial={reduceMotion ? false : { opacity: 0, y: 20 }}
@@ -765,7 +765,7 @@ export default function AboutPage() {
       {/* =====================================================
           05. EXPERIENCE (TWO-COLUMN EDITORIAL TIMELINE)
       ====================================================== */}
-      <section className="px-6 py-16 sm:px-10 sm:py-24 lg:px-14 md:pl-24">
+      <section className="px-6 py-16 sm:px-10 sm:py-24 lg:px-14">
         <div className="mx-auto max-w-[1160px] grid gap-12 lg:grid-cols-12 lg:items-start">
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 20 }}

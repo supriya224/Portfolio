@@ -11,7 +11,7 @@ export default function SelectedWork() {
 
   return (
     <main className="min-h-screen editorial-page-bg text-[#0d0d0d] transition-colors duration-300 dark:text-[#f0eeea] font-sans pb-20 md:pb-0">
-      <div className="mx-auto max-w-[1160px] px-6 pt-16 pb-20 sm:px-10 sm:pt-20 lg:px-14 md:pl-24">
+      <div className="mx-auto max-w-[1160px] px-6 pt-16 pb-20 sm:px-10 sm:pt-20 lg:px-14">
         {/* Header matching Reference Selected Works */}
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end pb-12 border-b border-black/[0.08] dark:border-[#2d2d2d]">
           <div>

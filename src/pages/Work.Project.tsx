@@ -119,13 +119,13 @@ export default function WorkPage() {
               </p>
 
               {/* Minimal Editorial Filter Pills */}
-              <div className="flex flex-wrap gap-1.5 rounded-full border border-black/[0.08] dark:border-[#242426] bg-white dark:bg-[#141416] p-1">
+              <div className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-black/[0.08] dark:border-[#242426] bg-white dark:bg-[#141416] p-1">
                 {CATEGORIES.map((cat) => (
                   <button
                     key={cat}
                     type="button"
                     onClick={() => setActiveCategory(cat)}
-                    className={`rounded-full px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-wider transition-all ${
+                    className={`whitespace-nowrap rounded-full px-3 py-1.5 font-mono text-[10px] sm:text-[11px] uppercase tracking-wider transition-all ${
                       activeCategory === cat
                         ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 font-semibold"
                         : "text-[#686868] dark:text-[#8c8c8a] hover:text-[#0d0d0d] dark:hover:text-white"

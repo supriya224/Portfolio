@@ -27,6 +27,7 @@ interface UserFlowChartProps {
   edges: FlowEdge[];
   markerId: string;
   accent?: "blue" | "amber";
+  brand?: "default" | "eduhire";
 }
 
 function FlowText({
@@ -59,7 +60,23 @@ function FlowText({
   );
 }
 
-function getMobileNodeClasses(kind: FlowNodeKind, accent: "blue" | "amber"): string {
+function getMobileNodeClasses(
+  kind: FlowNodeKind,
+  accent: "blue" | "amber",
+  brand: "default" | "eduhire"
+): string {
+  if (brand === "eduhire") {
+    if (kind === "pill") return "rounded-full bg-[#1D4ED8] text-white";
+    if (kind === "screen") return "rounded-xl bg-[#DBEAFE] text-[#1E3A8A]";
+    if (kind === "diamond") {
+      return "rounded-xl bg-[#2563EB] text-white border-2 border-dashed border-white/40";
+    }
+    if (kind === "io") {
+      return "rounded-xl bg-white dark:bg-[#162033] text-[#0f172a] dark:text-[#e2e8f0] border border-blue-600/25 dark:border-blue-400/25";
+    }
+    return "rounded-xl bg-[#0F172A] text-white border border-blue-400/20";
+  }
+
   if (kind === "pill") {
     return accent === "amber"
       ? "rounded-full bg-[#D97706] text-white"
@@ -82,9 +99,18 @@ export default function UserFlowChart({
   nodes,
   edges,
   markerId,
-  accent = "blue"
+  accent = "blue",
+  brand = "default"
 }: UserFlowChartProps) {
-  const pillFill = accent === "amber" ? "#D97706" : "#3B5BDB";
+  const isEduhire = brand === "eduhire";
+  const defaultPill = accent === "amber" ? "#D97706" : "#3B5BDB";
+  const pillFill = isEduhire ? "#1D4ED8" : defaultPill;
+  const screenFill = isEduhire ? "#DBEAFE" : "#ECC93B";
+  const screenTextClass = isEduhire ? "fill-[#1E3A8A]" : "fill-[#18181b]";
+  const diamondFill = isEduhire ? "#2563EB" : "#F2852C";
+  const systemClass = isEduhire
+    ? "fill-[#0F172A] stroke-blue-400/30"
+    : "fill-[#18181b] dark:fill-[#27272a] stroke-black/10 dark:stroke-white/15";
 
   return (
     <div className="space-y-4">
@@ -97,7 +123,8 @@ export default function UserFlowChart({
               <div
                 className={`w-full max-w-[300px] px-4 py-3 text-center shadow-sm ${getMobileNodeClasses(
                   node.kind,
-                  accent
+                  accent,
+                  brand
                 )}`}>
                 {node.kind === "diamond" && (
                   <span className="font-mono text-[9px] uppercase tracking-[0.18em] opacity-85 block mb-0.5">
@@ -203,8 +230,8 @@ export default function UserFlowChart({
               const pathD = `M ${left + 8} ${top} H ${left + w - 8} Q ${left + w} ${top} ${left + w} ${top + 8} V ${waveY - 6} Q ${left + w * 0.75} ${waveY - 14} ${node.x} ${waveY - 4} Q ${left + w * 0.25} ${waveY + 6} ${left} ${waveY - 4} V ${top + 8} Q ${left} ${top} ${left + 8} ${top} Z`;
               return (
                 <g key={node.id}>
-                  <path d={pathD} fill="#ECC93B" />
-                  <FlowText x={node.x} y={node.y - 2} lines={node.label} className="fill-[#18181b]" />
+                  <path d={pathD} fill={screenFill} />
+                  <FlowText x={node.x} y={node.y - 2} lines={node.label} className={screenTextClass} />
                 </g>
               );
             }
@@ -215,7 +242,7 @@ export default function UserFlowChart({
               const pts = `${node.x},${node.y - ry} ${node.x + rx},${node.y} ${node.x},${node.y + ry} ${node.x - rx},${node.y}`;
               return (
                 <g key={node.id}>
-                  <polygon points={pts} fill="#F2852C" />
+                  <polygon points={pts} fill={diamondFill} />
                   <FlowText x={node.x} y={node.y} lines={node.label} className="fill-white" />
                 </g>
               );
@@ -249,7 +276,7 @@ export default function UserFlowChart({
                   width={w}
                   height={h}
                   rx={6}
-                  className="fill-[#18181b] dark:fill-[#27272a] stroke-black/10 dark:stroke-white/15"
+                  className={systemClass}
                   strokeWidth="1"
                 />
                 <FlowText x={node.x} y={node.y} lines={node.label} className="fill-white" />
@@ -269,11 +296,17 @@ export default function UserFlowChart({
           Start / End
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-3.5 rounded-sm bg-[#ECC93B] inline-block" />
+          <span
+            className="h-2.5 w-3.5 rounded-sm inline-block"
+            style={{ backgroundColor: screenFill }}
+          />
           Screen
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rotate-45 bg-[#F2852C] inline-block" />
+          <span
+            className="h-2.5 w-2.5 rotate-45 inline-block"
+            style={{ backgroundColor: diamondFill }}
+          />
           Decision
         </span>
         <span className="inline-flex items-center gap-1.5">
@@ -281,7 +314,11 @@ export default function UserFlowChart({
           User Input
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-3.5 rounded-sm bg-[#18181b] dark:bg-[#27272a] border border-white/15 inline-block" />
+          <span
+            className={`h-2.5 w-3.5 rounded-sm border border-white/15 inline-block ${
+              isEduhire ? "bg-[#0F172A]" : "bg-[#18181b] dark:bg-[#27272a]"
+            }`}
+          />
           System Process
         </span>
       </div>

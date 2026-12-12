@@ -17,7 +17,7 @@ export default function Footer() {
         }}
       />
 
-      <div className="relative mx-auto max-w-[1160px] px-6 pt-16 pb-0 sm:px-10 lg:px-14 md:pl-24">
+      <div className="relative mx-auto max-w-[1160px] px-6 pt-16 pb-0 sm:px-10 lg:px-14">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-12 md:items-start">
           {/* Left: Editorial CTA + Social Icons */}
           <div className="md:col-span-6 space-y-5">
@@ -213,8 +213,8 @@ export default function Footer() {
           <p className="mb-4 font-sans text-xs text-[#787876]">
             &copy; {new Date().getFullYear()} Supriya Maurya · Bangalore, India
           </p>
-          <div className="h-[56px] sm:h-[104px] md:h-[136px] lg:h-[168px] overflow-hidden">
-            <p className="font-sans font-black uppercase tracking-[0.06em] leading-[0.82] text-[74px] sm:text-[138px] md:text-[182px] lg:text-[224px] text-black/[0.06] dark:text-white/[0.05]">
+          <div className="h-[42px] sm:h-[104px] md:h-[136px] lg:h-[168px] overflow-hidden">
+            <p className="font-sans font-black uppercase tracking-[0.04em] sm:tracking-[0.06em] leading-[0.82] text-[15vw] sm:text-[138px] md:text-[182px] lg:text-[224px] text-black/[0.06] dark:text-white/[0.05]">
               SUPRIYA
             </p>
           </div>
