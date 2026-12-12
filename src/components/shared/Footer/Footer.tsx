@@ -6,7 +6,9 @@ const RESUME_URL =
 
 export default function Footer() {
   return (
-    <footer className="relative overflow-hidden bg-[#f7f5f2] dark:bg-[#0b0b0b] text-[#0d0d0d] dark:text-[#f0eeea] transition-colors duration-300">
+    <footer
+      data-cursor="Let's Connect"
+      className="relative overflow-hidden bg-[#f7f5f2] dark:bg-[#0b0b0b] text-[#0d0d0d] dark:text-[#f0eeea] transition-colors duration-300">
       {/* Subtle Bottom Ambient Glow */}
       <div
         aria-hidden="true"

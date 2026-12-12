@@ -59,6 +59,7 @@ export default function SelectedWorks() {
   return (
     <section
       id="works"
+      data-cursor="Selected Works"
       className="px-6 py-20 sm:px-10 sm:py-24 lg:px-14">
       <div className="mx-auto max-w-[1160px]">
         {/* Section Header matching Reference */}
@@ -80,6 +81,7 @@ export default function SelectedWorks() {
           {FLAGSHIP_PROJECTS.map((project, index) => (
             <motion.article
               key={project.id}
+              data-cursor={project.title.split(" — ")[0]}
               initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
@@ -87,7 +89,7 @@ export default function SelectedWorks() {
               className="group">
               <Link
                 to={project.link}
-                className="block rounded-2xl border border-black/[0.08] dark:border-[#242426] bg-white dark:bg-gradient-to-b dark:from-[#171920] dark:to-[#111216] p-3.5 sm:p-4 transition-colors duration-300 hover:border-black/20 dark:hover:border-white/20">
+                className="block rounded-2xl border border-black/[0.08] dark:border-[#242426] bg-white dark:bg-gradient-to-b dark:from-[#171920] dark:to-[#111216] p-3.5 sm:p-4 transition-all duration-300 hover:-translate-y-1 hover:border-black/20 dark:hover:border-white/20 active:scale-[0.985]">
                 {/* Image with Hover Blur & Summary */}
                 <div className="relative aspect-[16/11] overflow-hidden rounded-xl bg-[#0e0e10]">
                   <img

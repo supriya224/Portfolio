@@ -26,6 +26,49 @@ html {
   scroll-behavior: smooth;
 }
 
+@keyframes vt-recede-old {
+  0% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    border-radius: 0px;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.86) translateY(-18px);
+    border-radius: 24px;
+    filter: brightness(0.55);
+  }
+}
+
+@keyframes vt-reveal-new {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(28px);
+    clip-path: inset(10% 8% 10% 8% round 24px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    clip-path: inset(0% 0% 0% 0% round 0px);
+  }
+}
+
+::view-transition {
+  background: var(--bg-primary);
+}
+
+::view-transition-old(root) {
+  animation: 0.45s cubic-bezier(0.22, 1, 0.36, 1) both vt-recede-old;
+  transform-origin: center center;
+  overflow: hidden;
+}
+
+::view-transition-new(root) {
+  animation: 0.55s cubic-bezier(0.22, 1, 0.36, 1) both vt-reveal-new;
+  transform-origin: center center;
+  overflow: hidden;
+}
+
 body {
   margin: 0;
   background: var(--bg-primary);

@@ -123,6 +123,7 @@ function CaseStudySectionBlock({
   return (
     <section
       id={section.id}
+      data-cursor={section.title}
       className="px-6 py-14 sm:px-10 sm:py-20 lg:px-14 border-t border-black/[0.08] dark:border-[#1e1e21]">
       <div className="mx-auto max-w-[1160px] grid gap-10 lg:grid-cols-12 lg:items-start">
         {/* Left: Sticky Editorial Serif Heading */}
@@ -342,6 +343,7 @@ export default function EditorialCaseStudy({
         <div className="mx-auto max-w-[1160px]">
           <Link
             to={nextProject.link}
+            data-cursor={`Next · ${nextProject.title}`}
             className="group grid gap-6 sm:grid-cols-12 sm:items-center rounded-2xl bg-white dark:bg-[#131315] border border-black/[0.06] dark:border-white/[0.06] p-4 sm:p-6 transition-all duration-300 hover:border-teal-500/40">
             <div className="sm:col-span-4 overflow-hidden rounded-xl bg-[#111113] aspect-[16/10]">
               {nextProject.customImage ? (

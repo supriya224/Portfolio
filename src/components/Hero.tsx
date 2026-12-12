@@ -137,6 +137,7 @@ export default function Hero() {
   return (
     <section
       id="hero"
+      data-cursor="Designer"
       className="relative overflow-hidden border-b border-black/[0.08] dark:border-[#2d2d2d] px-6 pt-16 pb-24 sm:px-10 sm:pt-24 sm:pb-28 lg:px-14">
       {/* Subtle Ambient Teal-Emerald Glow */}
       <div

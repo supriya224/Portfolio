@@ -87,7 +87,9 @@ export default function WorkPage() {
 
   return (
     <main className="min-h-screen editorial-page-bg text-[#0d0d0d] transition-colors duration-300 dark:text-[#f0eeea] font-sans">
-      <section className="px-6 pt-10 pb-16 sm:px-10 sm:pt-14 sm:pb-24 lg:px-14">
+      <section
+        data-cursor="Work Archive"
+        className="px-6 pt-10 pb-16 sm:px-10 sm:pt-14 sm:pb-24 lg:px-14">
         <div className="mx-auto max-w-[1160px]">
           <Link
             to="/#works"
@@ -141,7 +143,7 @@ export default function WorkPage() {
           <div className="mt-10 grid gap-6 sm:gap-8 md:grid-cols-2">
             {filteredProjects.map((project, index) => {
               const cardInner = (
-                <div className="block rounded-2xl border border-black/[0.08] dark:border-[#242426] bg-white dark:bg-gradient-to-b dark:from-[#171920] dark:to-[#111216] p-3.5 sm:p-4 transition-colors duration-300 hover:border-black/20 dark:hover:border-white/20">
+                <div className="block rounded-2xl border border-black/[0.08] dark:border-[#242426] bg-white dark:bg-gradient-to-b dark:from-[#171920] dark:to-[#111216] p-3.5 sm:p-4 transition-all duration-300 hover:-translate-y-1 hover:border-black/20 dark:hover:border-white/20 active:scale-[0.985]">
                   <div className="relative aspect-[16/11] overflow-hidden rounded-xl bg-[#0e0e10]">
                     {project.customThumb ? (
                       <div className="h-full w-full transition-all duration-500 ease-out group-hover:scale-[1.03] group-hover:blur-sm group-hover:brightness-[0.35]">
@@ -194,6 +196,7 @@ export default function WorkPage() {
               return (
                 <motion.article
                   key={project.id}
+                  data-cursor={project.title}
                   initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-60px" }}

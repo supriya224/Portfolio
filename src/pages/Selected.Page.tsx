@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { FLAGSHIP_PROJECTS } from "../components/SelectedWorks";
 import Footer from "../components/shared/Footer/Footer";
@@ -10,7 +10,9 @@ export default function SelectedWork() {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <main className="min-h-screen editorial-page-bg text-[#0d0d0d] transition-colors duration-300 dark:text-[#f0eeea] font-sans pb-20 md:pb-0">
+    <main
+      data-cursor="Selected Works"
+      className="min-h-screen editorial-page-bg text-[#0d0d0d] transition-colors duration-300 dark:text-[#f0eeea] font-sans pb-20 md:pb-0">
       <div className="mx-auto max-w-[1160px] px-6 pt-16 pb-20 sm:px-10 sm:pt-20 lg:px-14">
         {/* Header matching Reference Selected Works */}
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end pb-12 border-b border-black/[0.08] dark:border-[#2d2d2d]">
@@ -36,13 +38,14 @@ export default function SelectedWork() {
           {FLAGSHIP_PROJECTS.map((project, index) => (
             <motion.article
               key={project.id}
+              data-cursor={project.title.split(" — ")[0]}
               initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: index * 0.06, ease: EASE_EDITORIAL }}
               className="group">
               <Link
                 to={project.link}
-                className="block rounded-2xl border border-black/[0.08] dark:border-[#242426] bg-white dark:bg-[#141416] p-3.5 sm:p-4 transition-colors duration-300 hover:border-black/20 dark:hover:border-white/20">
+                className="block rounded-2xl border border-black/[0.08] dark:border-[#242426] bg-white dark:bg-[#141416] p-3.5 sm:p-4 transition-all duration-300 hover:-translate-y-1 hover:border-black/20 dark:hover:border-white/20 active:scale-[0.985]">
                 <div className="relative aspect-[16/11] overflow-hidden rounded-xl bg-[#0e0e10]">
                   <img
                     src={project.image}
@@ -51,10 +54,22 @@ export default function SelectedWork() {
                     className="h-full w-full object-cover transition-all duration-500 ease-out group-hover:scale-[1.03] group-hover:blur-sm group-hover:brightness-[0.35]"
                   />
 
-                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                  <div className="pointer-events-none absolute right-3.5 top-3.5 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white text-neutral-950 shadow-xl opacity-0 scale-75 translate-y-2 transition-all duration-300 ease-out group-hover:opacity-100 group-hover:scale-100 group-hover:translate-y-0">
+                    <ArrowUpRight
+                      size={16}
+                      strokeWidth={2.2}
+                      className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    />
+                  </div>
+
+                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                     <p className="max-w-sm font-sans text-sm sm:text-base font-medium leading-relaxed text-white">
                       {project.hoverSummary}
                     </p>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-wider text-white backdrop-blur-md translate-y-2 transition-all duration-300 delay-75 group-hover:translate-y-0">
+                      <span>View Case Study</span>
+                      <ArrowUpRight size={13} />
+                    </span>
                   </div>
                 </div>
 
@@ -75,6 +90,7 @@ export default function SelectedWork() {
         <div className="mt-14 flex justify-center">
           <Link
             to="/work"
+            data-cursor="Work Archive"
             className="inline-flex items-center gap-2 rounded-full border border-black/15 dark:border-white/15 bg-white/70 dark:bg-[#141416] px-6 py-3 font-sans text-sm font-medium text-[#0d0d0d] dark:text-[#f0eeea] transition-all duration-200 hover:-translate-y-0.5 hover:border-black dark:hover:border-white/35">
             <span>Explore work archive</span>
             <ArrowRight size={15} />
