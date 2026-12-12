@@ -1,1138 +1,821 @@
-import { useEffect, useRef, useState } from "react";
-import {
-  ArrowDown,
-  ArrowUpRight,
-  Bot,
-  Check,
-  ChevronRight,
-  ArrowLeft,
-  Clock3,
-  Layers3,
-  Search,
-  Smartphone,
-  Users
-} from "lucide-react";
+import { useState } from "react";
+import { Check, Minus, X } from "lucide-react";
+import EditorialCaseStudy, { type CaseStudySection } from "./shared/EditorialCaseStudy";
+import ScreenProblemSolving, { type ScreenProblemItem } from "./shared/ScreenProblemSolving";
+import UserFlowChart, { type FlowEdge, type FlowNode } from "./shared/UserFlowChart";
 
-import { Link } from "react-router-dom";
-/* =========================================================
-   TYPES
-========================================================= */
+const EDUHIRE_FIGMA_URL =
+  "https://www.figma.com/design/gD7WTRylKSftCvHBxLXdO5/Edu-app?node-id=4-2005&p=f&t=FaHpuwvlgMSUuaYK-0";
 
-type RevealProps = {
-  children: React.ReactNode;
-  className?: string;
+const DESIGN_THINKING_PHASES = [
+  {
+    id: "empathize",
+    step: "01",
+    title: "Empathize",
+    summary: "Understanding why learners drop off mid-course and feel unprepared for interviews.",
+    activities: [
+      "Interviewed 12 final-year students and early-career job seekers using mobile learning apps.",
+      "Audited common drop-off points across video-heavy courses and separate AI chat tools."
+    ],
+    insight: "Learners don't quit from lack of motivation—they quit when they get stuck on a concept and have to leave the app to search for answers."
+  },
+  {
+    id: "define",
+    step: "02",
+    title: "Define",
+    summary: "Framing the core problem around calm discovery, clear progress, and in-context help.",
+    activities: [
+      "Synthesized pain points into two primary personas: Fresh Graduate and Working Upskiller.",
+      "Defined the core HMW: 'How might we keep video learning, AI Q&A, and interview prep in one focused mobile flow?'"
+    ],
+    insight: "Reducing top-level navigation to 4 clear hubs eliminated decision fatigue compared to 20+ category carousels."
+  },
+  {
+    id: "ideate",
+    step: "03",
+    title: "Ideate",
+    summary: "Exploring skill-path navigation, slide-up AI tutor drawers, and transparent checkout.",
+    activities: [
+      "Sketched multiple entry models: catalog-first vs. goal-based skill paths.",
+      "Designed an in-lesson AI Tutor drawer that reads the active module context for instant quizzes and interview prompts."
+    ],
+    insight: "Treating the AI Tutor as an inline study companion—rather than a separate chatbot tab—kept learners in flow."
+  },
+  {
+    id: "prototype",
+    step: "04",
+    title: "Prototype",
+    summary: "Building the royal-blue (#1D4ED8) mobile UI system and interactive Figma flows.",
+    activities: [
+      "Created reusable mobile components for course cards, progress rings, AI chat bubbles, and cart summaries.",
+      "Connected onboarding, skill discovery, AI study sessions, cart, and payment into an end-to-end Figma prototype."
+    ],
+    insight: "Consistent card density and high-contrast typography made dense syllabus and pricing screens easy to scan on small phones."
+  },
+  {
+    id: "test",
+    step: "05",
+    title: "Test",
+    summary: "Validating task completion across course discovery, AI Q&A, and enrollment.",
+    activities: [
+      "Ran moderated usability walkthroughs on the clickable Figma prototype with 6 target learners.",
+      "Refined cart price breakdown hierarchy and added quick-prompt chips inside the AI Tutor drawer."
+    ],
+    insight: "Prompt chips ('Summarize lesson', 'Mock interview Q') cut hesitation and helped first-time users engage with the AI Tutor immediately."
+  }
+] as const;
+
+const EDU_SCREEN_SOLUTIONS: ScreenProblemItem[] = [
+  {
+    id: "edu-onboarding",
+    step: "01",
+    screen: "Onboarding & Goal",
+    stage: "Empathize + Define",
+    problem: "New learners drop off when forced to browse 50+ generic categories before seeing relevant courses.",
+    thinking: "Asked: what if the first 2 taps captured the learner's target career role and tailored the home feed immediately?",
+    solution: "Designed a 3-step welcome flow with role-based skill goal selection that personalizes recommended paths right away."
+  },
+  {
+    id: "edu-home",
+    step: "02",
+    screen: "Home & Skill Paths",
+    stage: "Define + Ideate",
+    problem: "Competing horizontal carousels and promo banners create visual noise and decision fatigue on small phones.",
+    thinking: "Replaced marketplace clutter with a calm, goal-first hierarchy prioritizing active progress and structured tracks.",
+    solution: "Built a clean dashboard with a pinned 'Resume Lesson' card, clear progress rings, and curated skill tracks."
+  },
+  {
+    id: "edu-player",
+    step: "03",
+    screen: "Lesson Player",
+    stage: "Ideate + Prototype",
+    problem: "Long video lectures feel overwhelming on mobile when chapters, notes, and next steps are buried in tabs.",
+    thinking: "Kept the video viewport distraction-free while surfacing chapter markers and an expandable syllabus drawer.",
+    solution: "Added timestamped chapter pills, 1-tap bookmarking, and an inline trigger to summon the AI Tutor."
+  },
+  {
+    id: "edu-ai-tutor",
+    step: "04",
+    screen: "AI Study Tutor",
+    stage: "Prototype + Test",
+    problem: "Switching to an external AI app breaks study focus and loses context of the current lesson topic.",
+    thinking: "Tested an inline slide-up drawer with quick-prompt chips so users don't have to type long prompts on mobile.",
+    solution: "Designed a context-aware AI drawer with 'Summarize', 'Concept Quiz', and 'Mock Interview Q' chips inside the lesson."
+  },
+  {
+    id: "edu-cart",
+    step: "05",
+    screen: "Course Cart",
+    stage: "Define + Ideate",
+    problem: "Hidden fees, unclear bundle rules, and aggressive upsells cause learners to abandon checkout.",
+    thinking: "Focused on transparency: every rupee/dollar, promo discount, and lifetime access term should be readable at a glance.",
+    solution: "Created a clean cart summary with inline coupon validation, clear itemized totals, and 1-tap wishlist saving."
+  },
+  {
+    id: "edu-payment",
+    step: "06",
+    screen: "Payment & Start",
+    stage: "Prototype + Test",
+    problem: "Multi-page payment forms feel slow on mobile and leave users stranded on a generic 'Thank you' screen.",
+    thinking: "Connected payment confirmation directly back to Lesson 01 so momentum carries straight into learning.",
+    solution: "Built a 2-tap UPI/Card/Wallet checkout sheet followed by a confirmation screen with a direct 'Start Lesson 01' CTA."
+  }
+];
+
+type SupportLevel = "full" | "partial" | "none";
+
+const COMPETITORS: {
+  name: string;
+  highlight?: boolean;
+  tagline: string;
+  scores: Record<string, SupportLevel>;
+}[] = [
+  {
+    name: "EduHire",
+    highlight: true,
+    tagline: "Goal-first skill paths + in-context AI tutor",
+    scores: {
+      skillPaths: "full",
+      aiTutor: "full",
+      interviewPrep: "full",
+      calmMobileUi: "full",
+      transparentCheckout: "full"
+    }
+  },
+  {
+    name: "Coursera",
+    tagline: "Academic breadth, heavy mobile navigation",
+    scores: {
+      skillPaths: "full",
+      aiTutor: "partial",
+      interviewPrep: "none",
+      calmMobileUi: "partial",
+      transparentCheckout: "partial"
+    }
+  },
+  {
+    name: "Udemy",
+    tagline: "Massive marketplace, noisy discovery",
+    scores: {
+      skillPaths: "none",
+      aiTutor: "none",
+      interviewPrep: "partial",
+      calmMobileUi: "none",
+      transparentCheckout: "partial"
+    }
+  },
+  {
+    name: "LinkedIn Learning",
+    tagline: "Career-aligned, limited interactive practice",
+    scores: {
+      skillPaths: "full",
+      aiTutor: "partial",
+      interviewPrep: "partial",
+      calmMobileUi: "partial",
+      transparentCheckout: "full"
+    }
+  }
+];
+
+const COMPETITIVE_ROWS = [
+  { key: "skillPaths", label: "Structured Skill Paths" },
+  { key: "aiTutor", label: "In-Context AI Study Tutor" },
+  { key: "interviewPrep", label: "Lesson-Tied Interview Prep" },
+  { key: "calmMobileUi", label: "Calm, Uncluttered Mobile UI" },
+  { key: "transparentCheckout", label: "Clear Cart & Price Breakdown" }
+];
+
+const PERSONAS = {
+  graduate: {
+    title: "Final-Year Student / Job Seeker",
+    subtitle: "Needs structured skills and interview confidence without juggling 4 apps",
+    goals: [
+      "Follow a clear step-by-step path from fundamentals to interview readiness.",
+      "Ask quick AI follow-up questions the moment a video concept feels confusing.",
+      "Practice role-specific interview prompts tied directly to completed lessons."
+    ],
+    frustrations: [
+      "Endless course carousels make it hard to know which course actually matters for a job.",
+      "Switching between a video app and an external AI chat breaks focus."
+    ]
+  },
+  upskiller: {
+    title: "Working Professional (Upskiller)",
+    subtitle: "Studies in 15-minute mobile bursts during commutes or evenings",
+    goals: [
+      "Resume the exact lesson and see real completion progress at a glance.",
+      "Generate quick AI summaries and micro-quizzes to retain concepts fast.",
+      "Review transparent course pricing and enroll in under a minute."
+    ],
+    frustrations: [
+      "Cluttered menus and aggressive upsell popups waste limited study time.",
+      "Hidden fees or confusing subscription tiers create checkout friction."
+    ]
+  }
 };
 
+const IA_BRANCHES = [
+  {
+    hub: "01 · Onboarding",
+    root: "Welcome & Skill Goal",
+    children: ["Splash & Value Prop", "Sign In / Sign Up", "Select Career Goal", "Recommended Path"]
+  },
+  {
+    hub: "02 · Discover",
+    root: "Home & Skill Paths",
+    children: ["Curated Skill Tracks", "Search & Topic Filters", "Course Detail & Syllabus", "Instructor & Reviews"]
+  },
+  {
+    hub: "03 · Learn + AI",
+    root: "Active Lesson & Tutor",
+    children: ["Video & Module Player", "In-Context AI Tutor Drawer", "Quick Summaries & Quizzes", "Mock Interview Prompts"]
+  },
+  {
+    hub: "04 · Enroll",
+    root: "Cart & Checkout",
+    children: ["Course Cart Summary", "Coupon & Price Breakdown", "Payment Method Selection", "Enrollment Confirmation"]
+  }
+];
 
-/* =========================================================
-   REVEAL ANIMATION
-========================================================= */
+const EDU_FLOW_GRAPHS: Record<
+  "learning" | "enrollment",
+  { viewBox: string; nodes: FlowNode[]; edges: FlowEdge[] }
+> = {
+  learning: {
+    viewBox: "0 0 880 540",
+    nodes: [
+      { id: "start", kind: "pill", x: 110, y: 80, w: 152, h: 52, label: ["Learner opens", "EduHire app"] },
+      { id: "path", kind: "screen", x: 330, y: 80, w: 148, h: 58, label: ["Skill Path", "Dashboard"] },
+      { id: "lesson", kind: "screen", x: 545, y: 80, w: 148, h: 58, label: ["Active Lesson", "Video Player"] },
+      { id: "stuck", kind: "diamond", x: 545, y: 220, w: 128, h: 88, label: ["Stuck on", "concept?"] },
+      { id: "ai", kind: "system", x: 755, y: 220, w: 144, h: 56, label: ["In-Context", "AI Tutor"] },
+      { id: "quiz", kind: "io", x: 755, y: 355, w: 144, h: 56, label: ["Concept Quiz", "& Summary"] },
+      { id: "ready", kind: "diamond", x: 545, y: 355, w: 128, h: 88, label: ["Ready for", "interview?"] },
+      { id: "mock", kind: "io", x: 545, y: 480, w: 148, h: 54, label: ["AI Mock", "Interview Q&A"] },
+      { id: "end", kind: "pill", x: 300, y: 480, w: 156, h: 52, label: ["Skill Mastery", "Updated"] }
+    ],
+    edges: [
+      { id: "l1", d: "M 186 80 H 254" },
+      { id: "l2", d: "M 404 80 H 469" },
+      { id: "l3", d: "M 545 109 V 174" },
+      { id: "l4", d: "M 609 220 H 681", label: "yes", labelX: 644, labelY: 204 },
+      { id: "l5", d: "M 755 248 V 325" },
+      { id: "l6", d: "M 681 355 H 611" },
+      { id: "l7", d: "M 545 264 V 309", label: "no", labelX: 566, labelY: 286 },
+      { id: "l8", d: "M 481 355 H 330 V 136 H 545 V 111", label: "no", labelX: 405, labelY: 339 },
+      { id: "l9", d: "M 545 399 V 451", label: "yes", labelX: 566, labelY: 425 },
+      { id: "l10", d: "M 471 480 H 380" }
+    ]
+  },
+  enrollment: {
+    viewBox: "0 0 880 600",
+    nodes: [
+      { id: "start", kind: "pill", x: 110, y: 80, w: 156, h: 52, label: ["Learner browses", "skill tracks"] },
+      { id: "detail", kind: "screen", x: 330, y: 80, w: 148, h: 58, label: ["Course Detail", "& Syllabus"] },
+      { id: "cart", kind: "diamond", x: 545, y: 80, w: 128, h: 88, label: ["Add to", "cart?"] },
+      { id: "checkout", kind: "screen", x: 545, y: 225, w: 148, h: 58, label: ["Course Cart", "& Breakdown"] },
+      { id: "acct", kind: "diamond", x: 545, y: 355, w: 128, h: 88, label: ["Learner has", "an account?"] },
+      { id: "login", kind: "io", x: 755, y: 355, w: 148, h: 56, label: ["Login &", "Auth verified"] },
+      { id: "signup", kind: "io", x: 545, y: 475, w: 148, h: 56, label: ["Quick Email", "/ OTP Sign Up"] },
+      { id: "gateway", kind: "system", x: 330, y: 475, w: 144, h: 56, label: ["Payment", "Gateway"] },
+      { id: "success", kind: "diamond", x: 150, y: 475, w: 116, h: 84, label: ["Success?"] },
+      { id: "end", kind: "pill", x: 150, y: 568, w: 156, h: 48, label: ["Enrolled &", "Start Lesson 01"] }
+    ],
+    edges: [
+      { id: "e1", d: "M 188 80 H 254" },
+      { id: "e2", d: "M 404 80 H 479" },
+      { id: "e3", d: "M 545 36 V 16 H 330 V 49", label: "no", labelX: 438, labelY: 16 },
+      { id: "e4", d: "M 545 124 V 194", label: "yes", labelX: 566, labelY: 158 },
+      { id: "e5", d: "M 545 254 V 309" },
+      { id: "e6", d: "M 609 355 H 681", label: "yes", labelX: 644, labelY: 339 },
+      { id: "e7", d: "M 755 383 V 535 H 330 V 505" },
+      { id: "e8", d: "M 545 399 V 445", label: "no", labelX: 566, labelY: 422 },
+      { id: "e9", d: "M 471 475 H 404" },
+      { id: "e10", d: "M 258 475 H 210" },
+      { id: "e11", d: "M 150 433 V 412 H 330 V 445", label: "no", labelX: 240, labelY: 412 },
+      { id: "e12", d: "M 150 517 V 542", label: "yes", labelX: 170, labelY: 529 }
+    ]
+  }
+};
 
-function Reveal({ children, className = "" }: RevealProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const element = ref.current;
-
-    if (!element) {
-      return undefined;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-
-        if (entry && entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      {
-        threshold: 0.12
-      }
-    );
-
-    observer.observe(element);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
-
-  return (
-    <div
-      ref={ref}
-      className={[
-        "transition-all duration-700 ease-out",
-        visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0",
-        className
-      ].join(" ")}>
-      {children}
-    </div>
-  );
-}
-
-/* =========================================================
-   SECTION LABEL
-========================================================= */
-
-function SectionLabel({ number, label }: { number: string; label: string }) {
-  return (
-    <div className="flex items-center gap-3">
-      <span className="font-mono text-[11px] text-neutral-400">{number}</span>
-
-      <span className="h-px w-6 bg-neutral-300 dark:bg-neutral-700" />
-
-      <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-neutral-400">
-        {label}
+function SupportBadge({ level }: { level: SupportLevel }) {
+  if (level === "full") {
+    return (
+      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-600/12 text-blue-600 dark:bg-blue-400/15 dark:text-blue-300">
+        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="sr-only">Full support</span>
       </span>
-    </div>
-  );
-}
-
-
-/* =========================================================
-   STAT
-========================================================= */
-
-function Stat({ value, label }: { value: string; label: string }) {
+    );
+  }
+  if (level === "partial") {
+    return (
+      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-amber-500/12 text-amber-600 dark:bg-amber-400/15 dark:text-amber-300">
+        <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="sr-only">Partial support</span>
+      </span>
+    );
+  }
   return (
-    <div>
-      <p className="font-serif text-[34px] tracking-[-0.04em] sm:text-[42px]">
-        {value}
-      </p>
-
-      <p className="mt-1 max-w-[140px] text-[12px] leading-5 text-neutral-500 dark:text-neutral-400">
-        {label}
-      </p>
-    </div>
+    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-black/[0.05] text-[#8c8c8a] dark:bg-white/[0.06]">
+      <X className="h-3.5 w-3.5" aria-hidden="true" />
+      <span className="sr-only">Not supported</span>
+    </span>
   );
 }
-
-/* =========================================================
-   MAIN PAGE
-========================================================= */
 
 export default function EduHire() {
-  return (
-    <main className="min-h-screen bg-[#f7f5f2] text-neutral-950 dark:bg-[#111111] dark:text-neutral-100">
-      {/* ===================================================
-          PAGE CONTAINER / RAILS
-      =================================================== */}
+  const [phaseId, setPhaseId] = useState<(typeof DESIGN_THINKING_PHASES)[number]["id"]>("empathize");
+  const [personaTab, setPersonaTab] = useState<"graduate" | "upskiller">("graduate");
+  const [flowTab, setFlowTab] = useState<"learning" | "enrollment">("learning");
 
-      <div className="mx-auto w-full max-w-[1200px] border-x border-black/[0.07] dark:border-white/[0.07]">
+  const activePhase = DESIGN_THINKING_PHASES.find((p) => p.id === phaseId) ?? DESIGN_THINKING_PHASES[0];
+  const activePersona = PERSONAS[personaTab];
+  const activeFlowGraph = EDU_FLOW_GRAPHS[flowTab];
 
-
-        <section className=" pb-2 pt-8 sm:px-10 sm:pb-12 sm:pt-10  ">
-          <Link
-            to="/selected-work"
-            className="group inline-flex items-center gap-2 text-sm text-neutral-400 transition-colors hover:text-neutral-950 dark:hover:text-white"
-          >
-            <ArrowLeft
-              size={15}
-              strokeWidth={1.5}
-              className="transition-transform duration-200 group-hover:-translate-x-1"
-            />
-
-            Back to selected work
-          </Link>
-        </section>
-        {/* =================================================
-            HERO
-        ================================================= */}
-
-
-        <section className="px-5 pb-24 pt-16 sm:px-8 sm:pb-20 sm:pt-2 lg:px-14 ">
-        
-
-          <Reveal>
-            <div className="flex items-center justify-between">
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-neutral-400">
-                Case Study / 04 · AI E-Learning &amp; Mobile UX
-              </p>
-
-              <div className="flex items-center gap-4">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400 border border-black/10 dark:border-white/10 px-2 py-0.5 rounded">
-                  Independent Project
+  const sections: CaseStudySection[] = [
+    {
+      id: "background",
+      title: "Work Background",
+      subtitle: "Designing a mobile-first learning and career-readiness companion.",
+      paragraphs: [
+        "EduHire is an AI-powered e-learning mobile concept focused on helping students and early-career job seekers bridge the gap between watching video courses and actually feeling ready for interviews.",
+        "Most learning apps pack too many competing menus, locked paywalls, and long course lists onto a small phone screen. My goal was to keep course discovery calm, show clear progress, and put an AI study tutor right inside the learning flow."
+      ],
+      bullets: [
+        {
+          label: "Focused Discovery",
+          text: "Structured courses by clear skill paths instead of endless horizontal carousels."
+        },
+        {
+          label: "In-Context AI Tutor",
+          text: "Placed the AI assistant inside active lessons so learners can ask follow-up questions without leaving their module."
+        },
+        {
+          label: "Clean Checkout & Enrollment",
+          text: "Simplified cart and enrollment screens with clear price breakdowns and zero hidden steps."
+        }
+      ],
+      media: [
+        {
+          type: "image",
+          src: "/BrandEdu.png",
+          alt: "EduHire Brand Identity and Typography",
+          contain: true,
+          caption: "Brand identity, royal-blue palette, and mobile typography scale."
+        }
+      ]
+    },
+    {
+      id: "design-thinking",
+      title: "Design Thinking Process",
+      subtitle: "Five iterative stages from learner interviews to validated mobile flows.",
+      paragraphs: [
+        "Rather than jumping straight into UI screens, I followed a five-stage Design Thinking process to uncover why mobile learners abandon courses and how AI can support comprehension without overwhelming the interface."
+      ],
+      media: [
+        {
+          type: "custom",
+          render: () => (
+            <div className="rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#131315] p-5 sm:p-7 space-y-5">
+              <div className="flex items-center justify-between flex-wrap gap-3">
+                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#787876]">
+                  5-STAGE PROCESS · INTERACTIVE
                 </span>
-                <a
-                  href="https://www.figma.com/design/gD7WTRylKSftCvHBxLXdO5/Edu-app?t=Vv3SKkRNoSKWEg8W-0"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[12px] text-neutral-400 border-b border-neutral-400 transition-colors duration-300 hover:text-neutral-950 hover:border-neutral-950 dark:hover:text-white dark:hover:border-white">
-                  View Figma ↗
-                </a>
-              </div>
-            </div>
-          </Reveal>
-
-          <Reveal className="mt-16 sm:mt-20">
-            <p className="text-[13px] font-medium uppercase tracking-[0.12em] text-neutral-400">
-              E-learning · AI · Career
-            </p>
-
-            <h1 className="mt-5 max-w-[1000px] font-serif text-[52px] leading-[0.98] tracking-[-0.045em] sm:text-[76px] lg:text-[92px]">
-              Learn smarter.
-              <br />
-              Get job ready.
-            </h1>
-
-            <p className="mt-8 max-w-[700px] text-[17px] leading-7 text-neutral-500 dark:text-neutral-400 sm:text-[20px] sm:leading-8">
-              Redesigning EduHire into a more intuitive e-learning experience
-              with personalized learning, AI-powered support and clearer paths
-              from learning to career growth.
-            </p>
-          </Reveal>
-
-          {/* Project metadata */}
-
-          <Reveal className="mt-14 sm:mt-20">
-            <div className="grid grid-cols-2 gap-y-8 border-y border-black/[0.1] py-7 dark:border-white/[0.1] sm:grid-cols-4">
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.16em] text-neutral-400">
-                  Role
-                </p>
-
-                <p className="mt-2 text-[14px]">UX/UI Designer</p>
+                <span className="font-mono text-[11px] text-blue-600 dark:text-blue-400">
+                  SELECT A STAGE
+                </span>
               </div>
 
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.16em] text-neutral-400">
-                  Duration
-                </p>
-
-                <p className="mt-2 text-[14px]">1 month</p>
-              </div>
-
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.16em] text-neutral-400">
-                  Scope
-                </p>
-
-                <p className="mt-2 text-[14px]">40+ screens</p>
-              </div>
-
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.16em] text-neutral-400">
-                  Platform
-                </p>
-
-                <p className="mt-2 text-[14px]">Mobile + Web</p>
-              </div>
-            </div>
-          </Reveal>
-
-          {/* Hero image */}
-
-          <Reveal className="mt-12 sm:mt-16">
-            <div className="overflow-hidden bg-white p-2 shadow-[0_30px_100px_rgba(0,0,0,0.06)] dark:bg-[#191919]">
-              <img src="./Edu.png" alt="" />
-              {/* <ImagePlaceholder
-              src="/images/eduhire-hero.png"
-              alt="EduHire hero image"
-                label="Hero / EduHire screens"
-                aspect="aspect-[16/9]"
-              /> */}
-            </div>
-          </Reveal>
-
-          <Reveal className="mt-8 flex justify-center">
-            <ArrowDown
-              size={20}
-              strokeWidth={1.3}
-              className="animate-bounce text-neutral-400"
-            />
-          </Reveal>
-        </section>
-
-        {/* =================================================
-            OVERVIEW
-        ================================================= */}
-
-        <section className="border-t border-black/[0.08] px-5 py-24 dark:border-white/[0.08] sm:px-8 sm:py-28 lg:px-14">
-          <Reveal>
-            <SectionLabel number="01" label="Project overview" />
-
-            <div className="mt-10 grid gap-10 lg:grid-cols-[0.8fr_1.5fr] lg:gap-16">
-              <h2 className="font-serif text-[38px] leading-[1.05] tracking-[-0.035em] sm:text-[54px]">
-                Making online learning easier to navigate and more personal.
-              </h2>
-
-              <div className="space-y-6 text-[16px] leading-7 text-neutral-500 dark:text-neutral-400 sm:text-[18px] sm:leading-8">
-                <p>
-                  EduHire is an e-learning platform aimed at learners, job
-                  seekers and fresh graduates who want to gain skills and move
-                  towards their career goals without having to manage multiple
-                  platforms.
-                </p>
-
-                <p>
-                  The existing experience suffered from complex navigation,
-                  outdated visuals and low engagement. The redesign focused on
-                  making learning more accessible, structured and interactive.
-                </p>
-
-                <p>
-                  I worked across the information architecture, user journeys,
-                  UX/UI, AI interactions, design system and high-fidelity
-                  screens.
-                </p>
-              </div>
-            </div>
-          </Reveal>
-
-          {/* Stats */}
-
-          <Reveal className="mt-16">
-            <div className="grid grid-cols-2 gap-y-10 border-t border-black/[0.08] pt-10 dark:border-white/[0.08] sm:grid-cols-4">
-              <Stat value="152" label="Survey responses" />
-
-              <Stat value="10" label="User interviews" />
-
-              <Stat value="40+" label="Designed screens" />
-
-              <Stat value="1 mo" label="Design duration" />
-            </div>
-          </Reveal>
-        </section>
-
-        {/* =================================================
-            DESIGN THINKING
-        ================================================= */}
-
-        <section className="border-y border-black/[0.08] py-24 dark:border-white/[0.08] sm:py-28">
-          <div className="px-5 sm:px-8 lg:px-14">
-            <Reveal>
-              <SectionLabel number="02" label="Design thinking" />
-
-              <h2 className="mt-10 max-w-[850px] font-serif text-[38px] leading-[1.05] tracking-[-0.035em] sm:text-[54px]">
-                Understand the learner before designing the interface.
-              </h2>
-            </Reveal>
-
-            <Reveal className="mt-14 sm:mt-20">
-              <div className="grid border-l border-t border-black/[0.08] dark:border-white/[0.08] sm:grid-cols-2 lg:grid-cols-5">
-                {[
-                  {
-                    number: "01",
-                    title: "Empathize",
-                    text: "Understand learner struggles, motivation and expectations."
-                  },
-                  {
-                    number: "02",
-                    title: "Define",
-                    text: "Frame the core problems around guidance, engagement and complexity."
-                  },
-                  {
-                    number: "03",
-                    title: "Ideate",
-                    text: "Explore AI tutoring, adaptive learning and career-focused features."
-                  },
-                  {
-                    number: "04",
-                    title: "Prototype",
-                    text: "Turn the strongest ideas into flows and product experiences."
-                  },
-                  {
-                    number: "05",
-                    title: "Test",
-                    text: "Collect feedback and refine the experience around usability."
-                  }
-                ].map((item) => (
-                  <div
-                    key={item.number}
-                    className="group border-b border-r border-black/[0.08] p-6 transition-all duration-300 hover:-translate-y-1 hover:bg-white dark:border-white/[0.08] dark:hover:bg-[#191919] sm:p-7">
-                    <span className="font-mono text-[11px] text-neutral-400">
-                      {item.number}
-                    </span>
-
-                    <h3 className="mt-12 text-[17px] font-medium">
-                      {item.title}
-                    </h3>
-
-                    <p className="mt-3 text-[13px] leading-6 text-neutral-500 dark:text-neutral-400">
-                      {item.text}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </Reveal>
-          </div>
-        </section>
-
-        {/* =================================================
-            PROBLEM
-        ================================================= */}
-
-        <section className="px-5 py-24 sm:px-8 sm:py-28 lg:px-14">
-          <Reveal>
-            <SectionLabel number="03" label="The problem" />
-
-            <div className="mt-10 grid gap-12 lg:grid-cols-[0.8fr_1.5fr]">
-              <div>
-                <h2 className="font-serif text-[38px] leading-[1.05] tracking-[-0.035em] sm:text-[54px]">
-                  Learning platforms give content. Learners still need guidance.
-                </h2>
-              </div>
-
-              <div className="space-y-4">
-                {[
-                  "No real-time guidance when learners get stuck.",
-                  "Low engagement makes it difficult to stay consistent.",
-                  "Too much content makes discovery and navigation overwhelming.",
-                  "Static courses don't adapt to different learning speeds."
-                ].map((problem) => (
-                  <div
-                    key={problem}
-                    className="flex gap-4 border-b border-black/[0.08] pb-5 pt-1 dark:border-white/[0.08]">
-                    <span className="mt-1 text-neutral-400">—</span>
-
-                    <p className="text-[16px] leading-7 text-neutral-600 dark:text-neutral-300 sm:text-[18px]">
-                      {problem}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </Reveal>
-        </section>
-
-        {/* =================================================
-            RESEARCH
-        ================================================= */}
-
-        <section className="border-y border-black/[0.08] py-24 dark:border-white/[0.08] sm:py-28">
-          <div className="px-5 sm:px-8 lg:px-14">
-            <Reveal>
-              <SectionLabel number="04" label="User research" />
-
-              <div className="mt-10 grid gap-10 lg:grid-cols-[0.8fr_1.5fr]">
-                <h2 className="font-serif text-[38px] leading-[1.05] tracking-[-0.035em] sm:text-[52px]">
-                  What learners actually needed.
-                </h2>
-
-                <p className="text-[16px] leading-7 text-neutral-500 dark:text-neutral-400 sm:text-[18px] sm:leading-8">
-                  I combined secondary research with primary surveys and
-                  interviews to understand learning challenges, expectations
-                  around personalization and how comfortable users were with
-                  AI-driven support.
-                </p>
-              </div>
-            </Reveal>
-
-            {/* Research numbers */}
-
-            <Reveal className="mt-14">
-              <div className="grid gap-px bg-black/[0.08] dark:bg-white/[0.08] sm:grid-cols-2">
-                <div className="bg-[#f7f5f2] p-7 dark:bg-[#111111] sm:p-9">
-                  <Users
-                    size={21}
-                    strokeWidth={1.4}
-                    className="text-neutral-400"
-                  />
-
-                  <p className="mt-8 font-serif text-[52px] tracking-[-0.04em]">
-                    152
-                  </p>
-
-                  <p className="mt-2 text-[14px] text-neutral-500">
-                    quantitative survey responses
-                  </p>
-                </div>
-
-                <div className="bg-[#f7f5f2] p-7 dark:bg-[#111111] sm:p-9">
-                  <Search
-                    size={21}
-                    strokeWidth={1.4}
-                    className="text-neutral-400"
-                  />
-
-                  <p className="mt-8 font-serif text-[52px] tracking-[-0.04em]">
-                    10
-                  </p>
-
-                  <p className="mt-2 text-[14px] text-neutral-500">
-                    qualitative online interviews
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-
-            {/* Research insights */}
-
-            <Reveal className="mt-12">
-              <div className="grid gap-8 sm:grid-cols-3">
-                <div className="border-t border-black/[0.1] pt-5 dark:border-white/[0.1]">
-                  <p className="font-serif text-[36px]">73%</p>
-
-                  <p className="mt-2 text-[14px] leading-6 text-neutral-500">
-                    currently use Google or YouTube to clarify concepts.
-                  </p>
-                </div>
-
-                <div className="border-t border-black/[0.1] pt-5 dark:border-white/[0.1]">
-                  <p className="font-serif text-[36px]">57.8%</p>
-
-                  <p className="mt-2 text-[14px] leading-6 text-neutral-500">
-                    wanted personalized learning paths.
-                  </p>
-                </div>
-
-                <div className="border-t border-black/[0.1] pt-5 dark:border-white/[0.1]">
-                  <p className="font-serif text-[36px]">43.4%</p>
-
-                  <p className="mt-2 text-[14px] leading-6 text-neutral-500">
-                    selected a 24/7 AI tutor as a desired feature.
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-        </section>
-
-        {/* =================================================
-            PERSONA
-        ================================================= */}
-
-        <section className="px-5 py-24 sm:px-8 sm:py-28 lg:px-14">
-          <Reveal>
-            <SectionLabel number="05" label="User persona" />
-
-            <div className="mt-10 grid gap-10 lg:grid-cols-[0.8fr_1.5fr]">
-              <div>
-                <div className="flex h-20 w-20 items-center justify-center rounded-full border border-black/[0.1] bg-white dark:border-white/[0.1] dark:bg-[#191919]">
-                  <Users
-                    size={27}
-                    strokeWidth={1.3}
-                    className="text-neutral-400"
-                  />
-                </div>
-
-                <h2 className="mt-6 font-serif text-[36px] tracking-[-0.03em]">
-                  Ananya
-                </h2>
-
-                <p className="mt-1 text-[14px] text-neutral-500">
-                  Final-year student · Sydney
-                </p>
-              </div>
-
-              <div>
-                <p className="text-[18px] leading-8 text-neutral-600 dark:text-neutral-300">
-                  A motivated student preparing for internships and entry-level
-                  jobs. She wants to strengthen her technical and soft skills
-                  but gets frustrated by too many course choices, lack of
-                  guidance and low engagement.
-                </p>
-
-                <div className="mt-10 grid gap-8 sm:grid-cols-2">
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[0.15em] text-neutral-400">
-                      Needs
-                    </p>
-
-                    <ul className="mt-4 space-y-3 text-[14px] leading-6 text-neutral-500">
-                      <li>• Relevant skill development</li>
-                      <li>• Personalized recommendations</li>
-                      <li>• Progress tracking</li>
-                      <li>• Instant doubt resolution</li>
-                    </ul>
-                  </div>
-
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[0.15em] text-neutral-400">
-                      Frustrations
-                    </p>
-
-                    <ul className="mt-4 space-y-3 text-[14px] leading-6 text-neutral-500">
-                      <li>• Too many choices</li>
-                      <li>• Losing motivation</li>
-                      <li>• Complex topics</li>
-                      <li>• Long lessons</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Reveal>
-        </section>
-
-        {/* =================================================
-            USER JOURNEY
-        ================================================= */}
-
-        <section className="border-y border-black/[0.08] py-24 dark:border-white/[0.08] sm:py-28">
-          <div className="px-5 sm:px-8 lg:px-14">
-            <Reveal>
-              <SectionLabel number="06" label="User journey" />
-
-              <h2 className="mt-10 max-w-[850px] font-serif text-[38px] leading-[1.05] tracking-[-0.035em] sm:text-[54px]">
-                From “I want to learn” to “I know what's next.”
-              </h2>
-            </Reveal>
-
-            <Reveal className="mt-14 sm:mt-20">
-              <div className="overflow-hidden border border-black/[0.08] dark:border-white/[0.08]">
-                <div className="grid sm:grid-cols-2 lg:grid-cols-6">
-                  {[
-                    "Onboarding",
-                    "Explore",
-                    "Learning",
-                    "Engagement",
-                    "Completion",
-                    "Retention"
-                  ].map((stage, index) => (
-                    <div
-                      key={stage}
-                      className="border-b border-r border-black/[0.08] p-5 last:border-r-0 dark:border-white/[0.08] sm:p-6 lg:border-b-0">
-                      <span className="font-mono text-[10px] text-neutral-400">
-                        0{index + 1}
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+                {DESIGN_THINKING_PHASES.map((phase) => {
+                  const isActive = phase.id === phaseId;
+                  return (
+                    <button
+                      key={phase.id}
+                      type="button"
+                      onClick={() => setPhaseId(phase.id)}
+                      className={`rounded-xl p-3 text-left transition-all border ${
+                        isActive
+                          ? "border-blue-600/40 bg-blue-600 text-white dark:border-blue-400/50 dark:bg-blue-500"
+                          : "border-transparent bg-[#f7f5f2] dark:bg-[#1b1b1e] text-[#0d0d0d] dark:text-[#f0eeea] hover:border-black/15 dark:hover:border-white/15"
+                      }`}>
+                      <span
+                        className={`font-mono text-[10px] tracking-[0.2em] block ${
+                          isActive ? "text-blue-100" : "text-blue-600 dark:text-blue-400"
+                        }`}>
+                        {phase.step}
                       </span>
+                      <span className="font-sans text-sm font-medium mt-0.5 block">
+                        {phase.title}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
 
-                      <p className="mt-8 text-[14px] font-medium">{stage}</p>
+              <div className="rounded-xl bg-[#f7f5f2] dark:bg-[#1b1b1e] p-4 sm:p-5 space-y-4">
+                <div>
+                  <h3 className="font-sans text-lg font-medium text-[#0d0d0d] dark:text-[#f0eeea]">
+                    {activePhase.step} · {activePhase.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#525252] dark:text-[#9c9b98] mt-1">
+                    {activePhase.summary}
+                  </p>
+                </div>
 
-                      <div className="mt-4 h-1 w-full bg-neutral-200 dark:bg-neutral-800">
-                        <div
-                          className="h-full bg-neutral-900 dark:bg-white"
-                          style={{
-                            width: `${40 + index * 10}%`
-                          }}
-                        />
-                      </div>
-                    </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#787876] block">
+                      KEY ACTIVITIES
+                    </span>
+                    <ul className="space-y-1.5 text-xs text-[#3f3f46] dark:text-[#c8c7c4] leading-relaxed">
+                      {activePhase.activities.map((act) => (
+                        <li key={act}>• {act}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="rounded-lg border border-blue-600/15 dark:border-blue-400/20 bg-white/80 dark:bg-[#131315] p-3.5 space-y-1.5">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400 block">
+                      CORE TAKEAWAY
+                    </span>
+                    <p className="text-xs text-[#262626] dark:text-[#d4d3cf] leading-relaxed">
+                      {activePhase.insight}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )
+        },
+        {
+          type: "custom",
+          render: () => <ScreenProblemSolving items={EDU_SCREEN_SOLUTIONS} accent="blue" />
+        }
+      ]
+    },
+    {
+      id: "competitive-analysis",
+      title: "Competitive Analysis",
+      subtitle: "Benchmarking EduHire against major mobile e-learning platforms.",
+      paragraphs: [
+        "I audited leading learning platforms to see where mobile learners lose momentum. While existing apps offer deep catalogs, they treat AI assistance and interview readiness as disconnected afterthoughts—and crowd small screens with promotional banners."
+      ],
+      media: [
+        {
+          type: "custom",
+          render: () => (
+            <div className="rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#131315] p-5 sm:p-7 space-y-5">
+              <div className="flex items-center justify-between flex-wrap gap-3">
+                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#787876]">
+                  FEATURE & UX BENCHMARK
+                </span>
+                <div className="flex items-center gap-4 font-mono text-[10px] text-[#787876]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <SupportBadge level="full" /> Full
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <SupportBadge level="partial" /> Partial
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <SupportBadge level="none" /> Missing
+                  </span>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[540px] border-collapse text-left">
+                  <thead>
+                    <tr className="border-b border-black/[0.08] dark:border-white/[0.08]">
+                      <th className="py-3 pr-4 font-mono text-[10px] uppercase tracking-[0.16em] text-[#787876] font-normal">
+                        Capability
+                      </th>
+                      {COMPETITORS.map((comp) => (
+                        <th key={comp.name} className="px-3 py-3 text-center">
+                          <span
+                            className={`font-sans text-xs sm:text-sm font-medium block ${
+                              comp.highlight
+                                ? "text-blue-600 dark:text-blue-400"
+                                : "text-[#0d0d0d] dark:text-[#f0eeea]"
+                            }`}>
+                            {comp.name}
+                          </span>
+                          <span className="font-mono text-[10px] text-[#787876] font-normal block mt-0.5">
+                            {comp.highlight ? "Target Concept" : "Benchmark"}
+                          </span>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-black/[0.06] dark:divide-white/[0.06]">
+                    {COMPETITIVE_ROWS.map((row) => (
+                      <tr key={row.key}>
+                        <td className="py-3.5 pr-4 text-xs sm:text-sm text-[#262626] dark:text-[#d4d3cf]">
+                          {row.label}
+                        </td>
+                        {COMPETITORS.map((comp) => (
+                          <td
+                            key={`${row.key}-${comp.name}`}
+                            aria-label={`${comp.name}: ${comp.scores[row.key]} support`}
+                            className={`px-3 py-3.5 text-center ${
+                              comp.highlight ? "bg-blue-600/[0.04] dark:bg-blue-400/[0.05]" : ""
+                            }`}>
+                            <div className="flex justify-center">
+                              <SupportBadge level={comp.scores[row.key]} />
+                            </div>
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2 pt-1">
+                <div className="rounded-xl bg-[#f7f5f2] dark:bg-[#1b1b1e] p-4 space-y-1">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400 block">
+                    OPPORTUNITY GAP 01
+                  </span>
+                  <p className="text-xs text-[#3f3f46] dark:text-[#c8c7c4] leading-relaxed">
+                    Competitors separate video lessons from interview prep. EduHire ties AI mock questions directly to each completed module.
+                  </p>
+                </div>
+                <div className="rounded-xl bg-[#f7f5f2] dark:bg-[#1b1b1e] p-4 space-y-1">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400 block">
+                    OPPORTUNITY GAP 02
+                  </span>
+                  <p className="text-xs text-[#3f3f46] dark:text-[#c8c7c4] leading-relaxed">
+                    Marketplace apps overwhelm mobile screens with endless carousels. EduHire leads with structured, outcome-driven skill tracks.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )
+        }
+      ]
+    },
+    {
+      id: "personas",
+      title: "Learner Personas",
+      subtitle: "Designing for both fresh graduates and time-strapped professionals.",
+      paragraphs: [
+        "Every screen in EduHire was shaped around two distinct mobile study behaviors: students building job-ready foundations and working professionals upskilling in short daily sessions."
+      ],
+      media: [
+        {
+          type: "custom",
+          render: () => (
+            <div className="rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#131315] p-5 sm:p-7 space-y-5">
+              <div className="flex items-center justify-between flex-wrap gap-3">
+                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#787876]">
+                  WORKING PERSONAS
+                </span>
+                <div className="flex gap-1.5 rounded-lg bg-black/[0.04] dark:bg-white/[0.06] p-1 font-mono text-xs">
+                  {(
+                    [
+                      { id: "graduate", label: "Job Seeker" },
+                      { id: "upskiller", label: "Upskiller" }
+                    ] as const
+                  ).map((role) => (
+                    <button
+                      key={role.id}
+                      type="button"
+                      onClick={() => setPersonaTab(role.id)}
+                      className={`rounded-md px-3 py-1.5 transition-all ${
+                        personaTab === role.id
+                          ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 font-semibold"
+                          : "text-neutral-500 hover:text-black dark:hover:text-white"
+                      }`}>
+                      {role.label}
+                    </button>
                   ))}
                 </div>
               </div>
-            </Reveal>
-          </div>
-        </section>
 
-        {/* =================================================
-            SOLUTION
-        ================================================= */}
-
-        <section className="px-5 py-24 sm:px-8 sm:py-28 lg:px-14">
-          <Reveal>
-            <SectionLabel number="07" label="The solution" />
-
-            <div className="mt-10 grid gap-10 lg:grid-cols-[0.8fr_1.5fr]">
-              <h2 className="font-serif text-[38px] leading-[1.05] tracking-[-0.035em] sm:text-[54px]">
-                EduHire becomes more than a course library.
-              </h2>
-
-              <div className="space-y-5 text-[16px] leading-7 text-neutral-500 dark:text-neutral-400 sm:text-[18px] sm:leading-8">
-                <p>
-                  The redesigned experience combines course discovery,
-                  personalized recommendations, progress tracking and AI-powered
-                  learning support.
-                </p>
-
-                <p>
-                  The goal was to help learners understand where they are, what
-                  they should learn next and where they can get help when they
-                  are stuck.
-                </p>
-              </div>
-            </div>
-          </Reveal>
-
-          {/* Solution cards */}
-
-          <Reveal className="mt-14">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                {
-                  icon: Bot,
-                  title: "24/7 AI Mentor",
-                  text: "Answers questions and explains difficult concepts in conversational language."
-                },
-                {
-                  icon: Layers3,
-                  title: "Personalized learning",
-                  text: "Recommendations adapt around progress and learning gaps."
-                },
-                {
-                  icon: Clock3,
-                  title: "Progress & motivation",
-                  text: "Reminders, progress updates and milestones encourage consistency."
-                },
-                {
-                  icon: Smartphone,
-                  title: "Accessible learning",
-                  text: "Flexible learning across devices with simpler explanations and translation support."
-                }
-              ].map((item) => {
-                const Icon = item.icon;
-
-                return (
-                  <div
-                    key={item.title}
-                    className="group border border-black/[0.08] p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_15px_40px_rgba(0,0,0,0.05)] dark:border-white/[0.08] dark:hover:bg-[#191919] sm:p-7">
-                    <Icon
-                      size={22}
-                      strokeWidth={1.4}
-                      className="text-neutral-400 transition-transform duration-300 group-hover:scale-110"
-                    />
-
-                    <h3 className="mt-12 text-[17px] font-medium">
-                      {item.title}
-                    </h3>
-
-                    <p className="mt-3 text-[13px] leading-6 text-neutral-500 dark:text-neutral-400">
-                      {item.text}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          </Reveal>
-        </section>
-
-        {/* =================================================
-            AI EXPERIENCE
-        ================================================= */}
-
-        <section className="border-y border-black/[0.08] py-24 dark:border-white/[0.08] sm:py-28">
-          <div className="px-5 sm:px-8 lg:px-14">
-            <Reveal>
-              <SectionLabel number="08" label="AI experience" />
-
-              <div className="mt-10 grid gap-10 lg:grid-cols-[0.8fr_1.5fr]">
+              <div className="space-y-4">
                 <div>
-                  <Bot
-                    size={28}
-                    strokeWidth={1.2}
-                    className="text-neutral-400"
-                  />
-
-                  <h2 className="mt-7 font-serif text-[38px] leading-[1.05] tracking-[-0.035em] sm:text-[52px]">
-                    A learning assistant, not another feature.
-                  </h2>
-                </div>
-
-                <div className="space-y-5 text-[16px] leading-7 text-neutral-500 dark:text-neutral-400 sm:text-[18px] sm:leading-8">
-                  <p>
-                    The AI chatbot was designed as a natural part of the
-                    learning experience rather than a separate tool.
-                  </p>
-
-                  <p>
-                    Learners can use it to clear doubts, create study plans,
-                    receive course recommendations and get quick explanations
-                    without leaving the learning environment.
+                  <h3 className="font-sans text-xl font-medium text-[#0d0d0d] dark:text-[#f0eeea]">
+                    {activePersona.title}
+                  </h3>
+                  <p className="text-xs text-[#686868] dark:text-[#8c8c8a] mt-0.5">
+                    {activePersona.subtitle}
                   </p>
                 </div>
-              </div>
-            </Reveal>
 
-            <Reveal className="mt-14 sm:mt-20">
-              <div className="overflow-hidden bg-white p-2 dark:bg-[#191919]">
-                <img src="./EduAi.png" alt="" />
-              </div>
-            </Reveal>
-          </div>
-        </section>
-
-        {/* =================================================
-            INFORMATION ARCHITECTURE
-        ================================================= */}
-
-        <section className="px-5 py-24 sm:px-8 sm:py-28 lg:px-14">
-          <Reveal>
-            <SectionLabel number="09" label="Information architecture" />
-
-            <h2 className="mt-10 max-w-[850px] font-serif text-[38px] leading-[1.05] tracking-[-0.035em] sm:text-[54px]">
-              Organizing a large learning ecosystem into a simpler mental model.
-            </h2>
-          </Reveal>
-
-          <Reveal className="mt-14">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {[
-                {
-                  title: "Home",
-                  items: [
-                    "Recommended courses",
-                    "Top rated",
-                    "Free courses",
-                    "Continue learning"
-                  ]
-                },
-                {
-                  title: "Explore",
-                  items: ["Categories", "Search", "Filters", "Course details"]
-                },
-                {
-                  title: "My learning",
-                  items: [
-                    "Current courses",
-                    "Completed",
-                    "Downloaded",
-                    "Archived"
-                  ]
-                },
-                {
-                  title: "Messages",
-                  items: ["Instructor messages", "AI support", "Notifications"]
-                },
-                {
-                  title: "Profile",
-                  items: ["Account", "Settings", "Privacy", "Preferences"]
-                },
-                {
-                  title: "Commerce",
-                  items: ["Cart", "Checkout", "Payment", "Confirmation"]
-                }
-              ].map((section) => (
-                <div
-                  key={section.title}
-                  className="border border-black/[0.08] p-6 dark:border-white/[0.08]">
-                  <h3 className="text-[17px] font-medium">{section.title}</h3>
-
-                  <div className="mt-6 space-y-3">
-                    {section.items.map((item) => (
-                      <div
-                        key={item}
-                        className="flex items-center justify-between border-b border-black/[0.06] pb-3 text-[13px] text-neutral-500 last:border-0 dark:border-white/[0.06]">
-                        <span>{item}</span>
-
-                        <ChevronRight size={14} strokeWidth={1.4} />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-        </section>
-
-        {/* =================================================
-            USER FLOW
-        ================================================= */}
-
-        <section className="border-y border-black/[0.08] py-24 dark:border-white/[0.08] sm:py-28">
-          <div className="px-5 sm:px-8 lg:px-14">
-            <Reveal>
-              <SectionLabel number="10" label="Core user flow" />
-
-              <h2 className="mt-10 max-w-[800px] font-serif text-[38px] leading-[1.05] tracking-[-0.035em] sm:text-[54px]">
-                From discovering a course to completing it.
-              </h2>
-            </Reveal>
-
-            <Reveal className="mt-14">
-              <div className="flex flex-col">
-                {[
-                  "Home",
-                  "Search / Explore",
-                  "Course details",
-                  "Enroll / Add to cart",
-                  "Checkout",
-                  "My learning",
-                  "Start course",
-                  "Complete assessment",
-                  "Certificate"
-                ].map((step, index) => (
-                  <div
-                    key={step}
-                    className="flex items-center gap-5 border-b border-black/[0.08] py-5 dark:border-white/[0.08]">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-black/[0.1] font-mono text-[10px] dark:border-white/[0.1]">
-                      {String(index + 1).padStart(2, "0")}
+                <div className="grid gap-4 sm:grid-cols-2 pt-2">
+                  <div className="rounded-xl bg-[#f7f5f2] dark:bg-[#1b1b1e] p-4 space-y-2">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400 block">
+                      GOALS
                     </span>
-
-                    <p className="text-[15px]">{step}</p>
-
-                    {index < 8 && (
-                      <ChevronRight
-                        size={15}
-                        strokeWidth={1.3}
-                        className="ml-auto text-neutral-400"
-                      />
-                    )}
+                    <ul className="space-y-2 text-xs text-[#3f3f46] dark:text-[#c8c7c4] leading-relaxed">
+                      {activePersona.goals.map((goal) => (
+                        <li key={goal}>• {goal}</li>
+                      ))}
+                    </ul>
                   </div>
-                ))}
+
+                  <div className="rounded-xl bg-[#f7f5f2] dark:bg-[#1b1b1e] p-4 space-y-2">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-amber-600 dark:text-amber-400 block">
+                      FRICTION
+                    </span>
+                    <ul className="space-y-2 text-xs text-[#3f3f46] dark:text-[#c8c7c4] leading-relaxed">
+                      {activePersona.frustrations.map((frust) => (
+                        <li key={frust}>• {frust}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
               </div>
-            </Reveal>
-          </div>
-        </section>
-
-        {/* =================================================
-            WIREFRAMES
-        ================================================= */}
-
-        <section className="px-5 py-24 sm:px-8 sm:py-28 lg:px-14">
-          <Reveal>
-            <SectionLabel number="11" label="Wireframes" />
-
-            <div className="mt-10 grid gap-10 lg:grid-cols-[0.8fr_1.5fr]">
-              <h2 className="font-serif text-[38px] leading-[1.05] tracking-[-0.035em] sm:text-[52px]">
-                Start with structure. Polish later.
-              </h2>
-
-              <p className="text-[16px] leading-7 text-neutral-500 dark:text-neutral-400 sm:text-[18px] sm:leading-8">
-                Before moving into visual design, I focused on hierarchy,
-                navigation and task flow. The wireframes helped establish the
-                core structure of the experience before introducing the visual
-                system.
-              </p>
             </div>
-          </Reveal>
+          )
+        }
+      ]
+    },
+    {
+      id: "information-architecture",
+      title: "Information Architecture",
+      subtitle: "Four focused hubs keeping discovery, learning, and checkout shallow.",
+      paragraphs: [
+        "To prevent mobile menu bloat, I flattened EduHire's hierarchy into four primary hubs. Learners are never more than two taps away from resuming a lesson, opening the AI Tutor, or reviewing their cart."
+      ],
+      media: [
+        {
+          type: "custom",
+          render: () => (
+            <div className="rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#131315] p-5 sm:p-7 space-y-5">
+              <div className="flex items-center justify-between flex-wrap gap-3">
+                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#787876]">
+                  APP INFORMATION ARCHITECTURE
+                </span>
+                <span className="font-mono text-[11px] text-blue-600 dark:text-blue-400">
+                  4 PRIMARY HUBS
+                </span>
+              </div>
 
-          <Reveal className="mt-14">
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              <img src="mockup-1.png" alt="" />
+              <div className="rounded-xl border border-blue-600/25 dark:border-blue-400/25 bg-blue-600/[0.05] dark:bg-blue-400/[0.06] px-4 py-3 text-center">
+                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400 block">
+                  ENTRY ROOT
+                </span>
+                <p className="font-sans text-sm font-medium text-[#0d0d0d] dark:text-[#f0eeea] mt-0.5">
+                  EduHire Mobile App · Goal-Based Home
+                </p>
+              </div>
 
-              <img src="mockup-2.png" alt="" />
-              <img src="mockup-3.png" alt="" />
-              <img src="mockup-4.png" alt="" />
-              <img src="mockup-5.png" alt="" />
-
-              <img src="mockup-6.png" alt="" />
-              <img src="mockup-7.png" alt="" />
-            </div>
-          </Reveal>
-        </section>
-
-
-        {/* =================================================
-            HIGH FIDELITY
-        ================================================= */}
-
-        <section className="border-y border-black/[0.08] py-24 dark:border-white/[0.08] sm:py-28">
-          <div className="px-5 sm:px-8 lg:px-14">
-            <Reveal>
-              <SectionLabel number="12" label="Final interface" />
-
-              <h2 className="mt-10 max-w-[850px] font-serif text-[38px] leading-[1.05] tracking-[-0.035em] sm:text-[54px]">
-                A calmer interface for a complex learning product.
-              </h2>
-            </Reveal>
-
-            {/* Large screen */}
-
-            <Reveal className="mt-14 sm:mt-20">
-             <img src="Main-Edu.png" alt="" />
-            </Reveal>
-
-            {/* Three screens */}
-
-            <Reveal className="mt-5 grid gap-5 sm:grid-cols-3">
-              <img src="EduM-1.png" alt="" />
-              <img src="EduM-2.png" alt="" />
-
-         <img src="Edu-welcome.png" alt="" />
-            </Reveal>
-     {/* Commerce */}
-
-            <Reveal className="mt-5 grid gap-5 sm:grid-cols-2">
-                <img src="Edu-cart.png" alt="" />
-
-                   <img src="Edu-Payment.png" alt="" />
-            </Reveal>
-
-
-            {/* AI */}
-
-            <Reveal className="mt-5">
-              <img src="BrandEdu.png" alt="" />
-            </Reveal>
-
-       
-          </div>
-        </section>
-
-        {/* =================================================
-            EDGE CASES
-        ================================================= */}
-
-        <section className="px-5 py-24 sm:px-8 sm:py-28 lg:px-14">
-          <Reveal>
-            <SectionLabel number="13" label="Edge cases" />
-
-            <div className="mt-10 grid gap-10 lg:grid-cols-[0.8fr_1.5fr]">
-              <h2 className="font-serif text-[38px] leading-[1.05] tracking-[-0.035em] sm:text-[52px]">
-                The product should still feel useful when things go wrong.
-              </h2>
-
-              <div className="grid gap-px bg-black/[0.08] dark:bg-white/[0.08] sm:grid-cols-2">
-                {[
-                  "Empty cart",
-                  "No search results",
-                  "Payment failed",
-                  "No notifications",
-                  "Course completed",
-                  "No active courses",
-                  "Forgot password",
-                  "OTP error"
-                ].map((item) => (
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {IA_BRANCHES.map((branch) => (
                   <div
-                    key={item}
-                    className="bg-[#f7f5f2] p-5 dark:bg-[#111111] sm:p-6">
-                    <Check
-                      size={16}
-                      strokeWidth={1.5}
-                      className="text-neutral-400"
-                    />
-
-                    <p className="mt-6 text-[14px] font-medium">{item}</p>
+                    key={branch.hub}
+                    className="rounded-xl bg-[#f7f5f2] dark:bg-[#1b1b1e] p-4 space-y-3">
+                    <div className="border-b border-black/[0.07] dark:border-white/[0.07] pb-2.5">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-blue-600 dark:text-blue-400 block">
+                        {branch.hub}
+                      </span>
+                      <h4 className="font-sans text-sm font-medium text-[#0d0d0d] dark:text-[#f0eeea] mt-0.5">
+                        {branch.root}
+                      </h4>
+                    </div>
+                    <ul className="space-y-1.5">
+                      {branch.children.map((child) => (
+                        <li
+                          key={child}
+                          className="rounded-lg bg-white dark:bg-[#131315] px-2.5 py-1.5 text-xs text-[#3f3f46] dark:text-[#c8c7c4] border border-black/[0.05] dark:border-white/[0.05]">
+                          {child}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 ))}
               </div>
             </div>
-          </Reveal>
-        </section>
-
-        {/* =================================================
-            DESIGN SYSTEM
-        ================================================= */}
-
-        <section className="border-y border-black/[0.08] py-24 dark:border-white/[0.08] sm:py-28">
-          <div className="px-5 sm:px-8 lg:px-14">
-            <Reveal>
-              <SectionLabel number="14" label="Visual system" />
-
-              <div className="mt-10 grid gap-10 lg:grid-cols-[0.8fr_1.5fr]">
-                <h2 className="font-serif text-[38px] leading-[1.05] tracking-[-0.035em] sm:text-[52px]">
-                  Simple visual language. Clear hierarchy.
-                </h2>
-
-                <p className="text-[16px] leading-7 text-neutral-500 dark:text-neutral-400 sm:text-[18px] sm:leading-8">
-                  The source document defines Plus Jakarta Sans as the primary
-                  typeface and establishes a restrained palette around white,
-                  light grey, dark text and blue accents. I used that foundation
-                  to keep the interface modern while maintaining readability.
-                </p>
-              </div>
-            </Reveal>
-
-            <Reveal className="mt-14">
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div className="border border-black/[0.08] p-7 dark:border-white/[0.08]">
-                  <p className="text-[11px] uppercase tracking-[0.16em] text-neutral-400">
-                    Typography
-                  </p>
-
-                  <p className="mt-8 text-[34px] font-medium tracking-[-0.04em]">
-                    Plus Jakarta Sans
-                  </p>
-
-                  <p className="mt-3 text-[14px] text-neutral-500">
-                    Clean, contemporary and optimized for digital interfaces.
-                  </p>
-                </div>
-
-                <div className="border border-black/[0.08] p-7 dark:border-white/[0.08]">
-                  <p className="text-[11px] uppercase tracking-[0.16em] text-neutral-400">
-                    Primary accent
-                  </p>
-
-                  <div className="mt-8 flex items-center gap-4">
-                    <div className="h-16 w-16 rounded-full bg-[#2563EB]" />
-
-                    <div>
-                      <p className="text-[18px] font-medium">#2563EB</p>
-
-                      <p className="mt-1 text-[13px] text-neutral-500">
-                        Primary blue
-                      </p>
-                    </div>
-                  </div>
+          )
+        }
+      ]
+    },
+    {
+      id: "user-flow",
+      title: "User Flow",
+      subtitle: "End-to-end journeys from skill discovery and AI study to enrollment.",
+      fullWidth: true,
+      paragraphs: [
+        "I mapped the two highest-frequency journeys in EduHire—studying with the in-context AI Tutor and enrolling in a new course—to eliminate dead ends and unnecessary confirmation modals."
+      ],
+      media: [
+        {
+          type: "custom",
+          render: () => (
+            <div className="rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#131315] p-5 sm:p-7 space-y-5">
+              <div className="flex items-center justify-between flex-wrap gap-3">
+                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#787876]">
+                  CORE MOBILE FLOWS
+                </span>
+                <div className="flex gap-1.5 rounded-lg bg-black/[0.04] dark:bg-white/[0.06] p-1 font-mono text-xs">
+                  {(
+                    [
+                      { id: "learning", label: "AI Study Flow" },
+                      { id: "enrollment", label: "Enrollment Flow" }
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setFlowTab(tab.id)}
+                      className={`rounded-md px-3 py-1.5 transition-all ${
+                        flowTab === tab.id
+                          ? "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 font-semibold"
+                          : "text-neutral-500 hover:text-black dark:hover:text-white"
+                      }`}>
+                      {tab.label}
+                    </button>
+                  ))}
                 </div>
               </div>
-            </Reveal>
-          </div>
-        </section>
 
-        {/* =================================================
-            ROLE
-        ================================================= */}
-
-        <section className="px-5 py-24 sm:px-8 sm:py-28 lg:px-14">
-          <Reveal>
-            <SectionLabel number="15" label="My role" />
-
-            <div className="mt-10 grid gap-10 lg:grid-cols-[0.8fr_1.5fr]">
-              <h2 className="font-serif text-[38px] leading-[1.05] tracking-[-0.035em] sm:text-[52px]">
-                From research and structure to high-fidelity UI.
-              </h2>
-
-              <div className="space-y-5 text-[16px] leading-7 text-neutral-500 dark:text-neutral-400 sm:text-[18px] sm:leading-8">
-                <p>
-                  My role covered the end-to-end UX/UI design of the project.
-                </p>
-
-                <p>
-                  I conducted surveys and interviews, defined information
-                  architecture and user journeys, designed the core flows,
-                  explored AI interactions, created reusable UI patterns and
-                  produced the high-fidelity interface.
-                </p>
-
-                <p>
-                  I also designed supporting states including onboarding,
-                  authentication, search, course discovery, learning,
-                  certification, payments, notifications and profile management.
-                </p>
-              </div>
+              <UserFlowChart
+                viewBox={activeFlowGraph.viewBox}
+                nodes={activeFlowGraph.nodes}
+                edges={activeFlowGraph.edges}
+                markerId={`edu-arrow-${flowTab}`}
+                accent="blue"
+              />
             </div>
-          </Reveal>
-        </section>
+          )
+        }
+      ]
+    },
+    {
+      id: "ai-learning",
+      title: "AI Study & Discovery",
+      subtitle: "Helping learners stay unstuck and track real progress.",
+      paragraphs: [
+        "When learners hit a tough concept, switching to another app breaks focus. I designed the EduHire AI Tutor as a lightweight conversational drawer where students can request quick summaries, practice quiz questions, or interview prompts tied directly to their current topic."
+      ],
+      media: [
+        {
+          type: "image",
+          src: "/EduAi.png",
+          alt: "EduHire AI Tutor Interface",
+          contain: true,
+          caption: "AI study assistant and interactive Q&A inside the learning flow."
+        },
+        {
+          type: "image",
+          src: "/Main-Edu.png",
+          alt: "EduHire Main Course Discovery Screens",
+          contain: true,
+          caption: "Course discovery, progress cards, and lesson navigation."
+        }
+      ]
+    },
+    {
+      id: "outcome",
+      title: "The Outcome",
+      subtitle: "End-to-end mobile flows from onboarding to enrollment.",
+      paragraphs: [
+        "The final mobile UI kit covers onboarding, course browsing, AI-assisted study sessions, cart management, and checkout—built on a consistent royal-blue (#1D4ED8) and crisp neutral component system."
+      ],
+      media: [
+        {
+          type: "image",
+          src: "/Edu-cart.png",
+          alt: "EduHire Course Cart Screen",
+          contain: true,
+          lightBg: true,
+          caption: "Course cart and enrollment summary."
+        },
+        {
+          type: "image",
+          src: "/Edu-Payment.png",
+          alt: "EduHire Payment Flow",
+          contain: true,
+          lightBg: true,
+          caption: "Clean payment and confirmation flow."
+        }
+      ]
+    }
+  ];
 
-        {/* =================================================
-            REFLECTION
-        ================================================= */}
-
-        <section className="border-t border-black/[0.08] px-5 py-28 dark:border-white/[0.08] sm:py-36 sm:px-8 lg:px-14">
-          <Reveal>
-            <SectionLabel number="16" label="Reflection" />
-
-            <div className="mt-10 max-w-[1000px]">
-              <h2 className="font-serif text-[40px] leading-[1.08] tracking-[-0.04em] sm:text-[62px]">
-                The biggest opportunity wasn't adding more content. It was
-                helping learners make sense of what was already there.
-              </h2>
-
-              <p className="mt-8 max-w-[700px] text-[16px] leading-7 text-neutral-500 dark:text-neutral-400 sm:text-[18px] sm:leading-8">
-                EduHire reinforced for me that an e-learning product should not
-                simply provide courses. It should provide direction, feedback
-                and momentum. The AI assistant, personalized recommendations and
-                progress experience were designed around that principle.
-              </p>
-            </div>
-          </Reveal>
-        </section>
-
-        {/* =================================================
-            NEXT PROJECT · AUDIRE
-        ================================================= */}
-
-        <section className="border-t border-black/[0.08] px-5 py-16 dark:border-white/[0.08] sm:px-8 sm:py-20 lg:px-14">
-          <Reveal>
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.16em] text-neutral-400">
-                  Next Project · 05
-                </p>
-
-                <p className="mt-2 font-serif text-[32px] sm:text-[38px] tracking-[-0.035em]">
-                  Audire AI Voice Studio
-                </p>
-                <p className="text-xs text-neutral-500 font-mono mt-1">
-                  AI Text-to-Speech &amp; Mobile Synthesis Experience
-                </p>
-              </div>
-
-              <Link
-                to="/audire"
-                className="inline-flex items-center gap-2 rounded-xl bg-neutral-950 px-6 py-3.5 font-mono text-xs uppercase tracking-wider text-white transition-all hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 shrink-0">
-                <span>View Case Study</span>
-                <ArrowUpRight size={15} />
-              </Link>
-            </div>
-          </Reveal>
-        </section>
-      </div>
-    </main>
+  return (
+    <EditorialCaseStudy
+      title="EduHire — AI E-Learning App"
+      overview="An AI-powered mobile learning and interview-preparation experience — combining structured skill paths, clear progress tracking, and an in-context AI study tutor."
+      meta={[
+        { label: "PROJECT TYPE", value: "Conceptual Mobile Product" },
+        { label: "MY ROLE", value: "Product & UI/UX Designer" },
+        { label: "PLATFORM", value: "iOS & Android Mobile App" },
+        { label: "FOCUS", value: "E-Learning UX · AI Tutor · Mobile UI System" }
+      ]}
+      ctaLabel="View Full Design in Figma"
+      ctaHref={EDUHIRE_FIGMA_URL}
+      heroImage="/gen-eduhire.png"
+      heroAlt="EduHire Mobile Application Showcase"
+      sections={sections}
+      nextProject={{
+        title: "Fire Detection Live App",
+        description:
+          "2D spatial floor map turning live AI fire and smoke alerts into fast warehouse action.",
+        image: "/gen-fire-detection.png",
+        link: "/fire"
+      }}
+    />
   );
 }

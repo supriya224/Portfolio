@@ -1,8 +1,16 @@
 import { useState } from "react";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import CobotShowcaseVisual from "./shared/CobotShowcaseVisual";
+import EditorialCaseStudy, { type CaseStudySection } from "./shared/EditorialCaseStudy";
+import ScreenProblemSolving, { type ScreenProblemItem } from "./shared/ScreenProblemSolving";
+import UserFlowChart, { type FlowEdge, type FlowNode } from "./shared/UserFlowChart";
 
-const rolesData = [
+const renderCobotThumb = () => <CobotShowcaseVisual compact />;
+
+const TAB_ACTIVE_CLASS =
+  "bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 font-semibold";
+const TAB_INACTIVE_CLASS = "text-neutral-500 hover:text-black dark:hover:text-white";
+
+const ROLES_DATA = [
   {
     id: "employee",
     role: "Employee App",
@@ -19,7 +27,7 @@ const rolesData = [
       {
         title: "Live Working Days Calculation",
         detail:
-          "Auto-deducts public holidays and weekends in real time (e.g. 6 calendar days calculated as 3 working days due to Dussehra and weekend)."
+          "Auto-deducts public holidays and weekends in real time (e.g. 6 calendar days calculated as 3 working days)."
       },
       {
         title: "Named Approval Timeline",
@@ -49,17 +57,17 @@ const rolesData = [
       {
         title: "Published Project Health Rules",
         detail:
-          "Clear rules for every badge: Overdue (past due date), Due Soon (next 3 days), At Risk (due after project end), Heavy Workload (3+ open tasks)."
+          "Clear rules for every badge: Overdue (past due), Due Soon (next 3 days), At Risk (due after end), Heavy Workload (3+ open tasks)."
       },
       {
         title: "Strict Task Lifecycle",
         detail:
-          "To Do → In Progress ⇄ Blocked → In Review → Done. Team members move their tasks; only the PM can mark Done after review."
+          "To Do → In Progress ⇄ Blocked → In Review → Done. Team members move tasks; only the PM can mark Done after review."
       },
       {
         title: "Accountable Review Loops",
         detail:
-          "Requesting changes requires a written reason and starts review round 2, eliminating silent bounces and lost feedback."
+          "Requesting changes requires a written reason and starts review round 2, eliminating silent bounces."
       }
     ]
   },
@@ -79,7 +87,7 @@ const rolesData = [
       {
         title: "Non-Bypassable Leave Tabs",
         detail:
-          "Categorized into Awaiting HR, With Manager, Approved, and Rejected. HR cannot jump ahead of the reporting manager's approval."
+          "Categorized into Awaiting HR, With Manager, Approved, and Rejected. HR cannot jump ahead of the manager's approval."
       },
       {
         title: "Visual Approval Workflow Builder",
@@ -89,13 +97,13 @@ const rolesData = [
       {
         title: "Full Audit Trail Log",
         detail:
-          "Logs every balance adjustment with before/after values and mandatory justification (e.g., 'Comp Off: 1 day → 2 days · Sat Sprint')."
+          "Logs every balance adjustment with before/after values and mandatory justification."
       }
     ]
   },
   {
     id: "reception",
-    role: "Receptionist (Food Tracker)",
+    role: "Receptionist (Food)",
     persona: "Sunil Gowda · Front Desk & Facilities",
     question: "How many meals do I order today, and who still owes?",
     summary:
@@ -119,13 +127,113 @@ const rolesData = [
       {
         title: "Lockable Monthly Billing",
         detail:
-          "Bills generate once per month; records lock to prevent duplicate charges. Part-payments track balance due; overpayment is blocked."
+          "Bills generate once per month; records lock to prevent duplicate charges. Part-payments track balance due."
       }
     ]
   }
 ];
 
-const uxWritingRules = [
+const ADVITIIX_SCREEN_SOLUTIONS: ScreenProblemItem[] = [
+  {
+    id: "adv-balance",
+    step: "01",
+    screen: "Employee Leave Hub",
+    stage: "Empathize + Define",
+    problem: "Employees repeatedly pinged HR on Slack because they couldn't tell pending vs. remaining leave days.",
+    thinking: "Surfaced Allocated, Used, Pending, and Remaining balances on the first screen with live working-day math.",
+    solution: "Built glanceable balance cards that auto-deduct weekends/holidays before submission."
+  },
+  {
+    id: "adv-timeline",
+    step: "02",
+    screen: "Approval Timeline",
+    stage: "Define + Ideate",
+    problem: "Generic 'Pending' badges left employees guessing whether their manager or HR hadn't acted.",
+    thinking: "Replaced vague statuses with named person-by-person accountability.",
+    solution: "Added a step timeline explicitly naming the current approver ('Waiting for Rahul Mehta · Reporting Manager')."
+  },
+  {
+    id: "adv-pm",
+    step: "03",
+    screen: "PM Exception View",
+    stage: "Ideate + Prototype",
+    problem: "Project managers missed upcoming team leaves when reviewing sprint blockers in separate tools.",
+    thinking: "Unified blocked tasks, overdue milestones, and pending team leaves into an exception-driven home.",
+    solution: "Managers approve leave in project context and enforce a strict review-round loop with written feedback."
+  },
+  {
+    id: "adv-admin",
+    step: "04",
+    screen: "Admin HR Queue",
+    stage: "Prototype + Test",
+    problem: "HR could accidentally approve requests before the reporting manager reviewed project coverage.",
+    thinking: "Enforced non-bypassable routing tabs and logged every manual balance adjustment.",
+    solution: "Split queues into 'With Manager' and 'Awaiting HR' with mandatory justification on any balance edit."
+  },
+  {
+    id: "adv-food",
+    step: "05",
+    screen: "Food Kiosk & Billing",
+    stage: "Empathize + Test",
+    problem: "Manual lunch headcounts caused daily food waste and messy end-of-month reimbursement spreadsheets.",
+    thinking: "Locked daily meal choices at 10:30 AM and separated live headcounts from monthly billing ledgers.",
+    solution: "Created a ₹80/meal 2-tap card for staff and an auditable monthly billing sheet for Reception."
+  }
+];
+
+const ADVITIIX_FLOW_GRAPHS: Record<
+  "leave" | "food",
+  { viewBox: string; nodes: FlowNode[]; edges: FlowEdge[] }
+> = {
+  leave: {
+    viewBox: "0 0 880 540",
+    nodes: [
+      { id: "start", kind: "pill", x: 110, y: 80, w: 152, h: 52, label: ["Employee opens", "Leave Hub"] },
+      { id: "dates", kind: "io", x: 330, y: 80, w: 152, h: 56, label: ["Pick Dates &", "Live Day Count"] },
+      { id: "dur", kind: "diamond", x: 545, y: 80, w: 132, h: 88, label: ["Leave >", "2 days?"] },
+      { id: "mgr", kind: "system", x: 545, y: 220, w: 152, h: 56, label: ["Route to", "Reporting Manager"] },
+      { id: "mgr_ok", kind: "diamond", x: 545, y: 355, w: 132, h: 88, label: ["Manager", "approved?"] },
+      { id: "hr", kind: "system", x: 755, y: 220, w: 148, h: 56, label: ["HR Final", "Approval Queue"] },
+      { id: "reject", kind: "io", x: 330, y: 355, w: 152, h: 56, label: ["Notify Employee", "with Reason"] },
+      { id: "end", kind: "pill", x: 545, y: 480, w: 156, h: 52, label: ["Balance Updated", "& Calendar Synced"] }
+    ],
+    edges: [
+      { id: "l1", d: "M 186 80 H 252" },
+      { id: "l2", d: "M 406 80 H 477" },
+      { id: "l3", d: "M 545 124 V 190", label: "no", labelX: 566, labelY: 156 },
+      { id: "l4", d: "M 611 80 H 755 V 190", label: "yes", labelX: 682, labelY: 64 },
+      { id: "l5", d: "M 679 220 H 623" },
+      { id: "l6", d: "M 545 248 V 309" },
+      { id: "l7", d: "M 479 355 H 408", label: "no", labelX: 444, labelY: 339 },
+      { id: "l8", d: "M 545 399 V 452", label: "yes", labelX: 566, labelY: 425 }
+    ]
+  },
+  food: {
+    viewBox: "0 0 880 540",
+    nodes: [
+      { id: "start", kind: "pill", x: 110, y: 80, w: 152, h: 52, label: ["Employee sees", "Meal Card"] },
+      { id: "cutoff", kind: "diamond", x: 330, y: 80, w: 132, h: 88, label: ["Before", "10:30 AM?"] },
+      { id: "locked", kind: "io", x: 330, y: 225, w: 152, h: 56, label: ["Cutoff Locked", "(No Late Edits)"] },
+      { id: "choice", kind: "io", x: 545, y: 80, w: 152, h: 56, label: ["Confirm Meal", "(Yes / No · ₹80)"] },
+      { id: "absent", kind: "diamond", x: 545, y: 225, w: 132, h: 88, label: ["Marked", "absent?"] },
+      { id: "flag", kind: "system", x: 755, y: 225, w: 148, h: 56, label: ["Flag Anomaly", "for Reception"] },
+      { id: "order", kind: "screen", x: 545, y: 360, w: 156, h: 58, label: ["Reception Vendor", "Order Summary"] },
+      { id: "end", kind: "pill", x: 545, y: 480, w: 160, h: 52, label: ["Monthly Ledger", "Locked & Billed"] }
+    ],
+    edges: [
+      { id: "f1", d: "M 186 80 H 262" },
+      { id: "f2", d: "M 330 124 V 195", label: "no", labelX: 350, labelY: 158 },
+      { id: "f3", d: "M 396 80 H 467", label: "yes", labelX: 432, labelY: 64 },
+      { id: "f4", d: "M 545 108 V 179" },
+      { id: "f5", d: "M 611 225 H 679", label: "yes", labelX: 645, labelY: 209 },
+      { id: "f6", d: "M 755 253 V 360 H 625" },
+      { id: "f7", d: "M 545 269 V 329", label: "no", labelX: 566, labelY: 298 },
+      { id: "f8", d: "M 545 389 V 452" }
+    ]
+  }
+};
+
+const UX_WRITING_RULES = [
   {
     rule: "Use numbers, not adjectives",
     bad: "Some days will be deducted",
@@ -148,393 +256,310 @@ const uxWritingRules = [
   }
 ];
 
-function AdvitiixWireframe({ activeIndex }: { activeIndex: number }) {
-  const current = rolesData[activeIndex];
-
-  return (
-    <div className="relative aspect-[16/10] w-full overflow-hidden border border-black/[0.08] bg-[#eeeae4] p-4 font-mono dark:border-white/[0.08] dark:bg-[#181818] sm:aspect-[16/9] sm:p-6">
-      {/* Blueprint Grid */}
-      <div
-        className="absolute inset-0 opacity-40 dark:opacity-20"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(0,0,0,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.08) 1px, transparent 1px)",
-          backgroundSize: "28px 28px"
-        }}
-      />
-
-      <div className="relative flex h-full flex-col justify-between">
-        {/* Top Wireframe Bar */}
-        <div className="flex items-center justify-between border-b border-black/[0.1] pb-3 text-xs dark:border-white/[0.1]">
-          <div className="flex items-center gap-3">
-            <span className="font-bold text-neutral-900 dark:text-white">
-              ADVITIIX SYSTEM SHELL
-            </span>
-            <span className="text-neutral-400">/</span>
-            <span className="text-neutral-500 dark:text-neutral-400 uppercase">
-              {current?.role}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="rounded-full border border-black/[0.15] px-2.5 py-0.5 text-[10px] uppercase text-neutral-500 dark:border-white/[0.15] dark:text-neutral-400">
-              MODULE DEPTH: {activeIndex + 1}/4
-            </span>
-            <div className="h-6 w-6 rounded-full border border-black/[0.15] dark:border-white/[0.15]" />
-          </div>
-        </div>
-
-        {/* Center Dynamic Wireframe Content */}
-        <div className="my-auto space-y-3 pt-2">
-          {/* Persona banner */}
-          <div className="flex items-center justify-between rounded-md border border-black/[0.08] bg-white/60 p-2 text-[11px] dark:border-white/[0.08] dark:bg-[#202020]/70">
-            <span className="text-neutral-500 dark:text-neutral-400">
-              PERSONA: <strong className="text-neutral-900 dark:text-white">{current?.persona}</strong>
-            </span>
-            <span className="text-neutral-400 italic">"{current?.question}"</span>
-          </div>
-
-          {/* Wireframe Mock Cards */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {current?.features.slice(0, 3).map((feat, i) => (
-              <div
-                key={feat.title}
-                className="rounded-lg border border-black/[0.1] bg-white/70 p-3 dark:border-white/[0.1] dark:bg-[#202020]/80">
-                <span className="text-[10px] text-neutral-400">0{i + 1} WIREFRAME PATTERN</span>
-                <p className="mt-1 text-xs font-bold text-neutral-900 dark:text-white">
-                  {feat.title}
-                </p>
-                <p className="mt-1.5 text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
-                  {feat.detail}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Bottom Wireframe Footer */}
-        <div className="flex items-center justify-between border-t border-black/[0.08] pt-2.5 text-[10px] text-neutral-400 dark:border-white/[0.08]">
-          <span>SCHEMATIC 03 · 4 ROLE-BASED APPS / ONE UNIFIED BUSINESS SYSTEM</span>
-          <span>NDA PROTECTED</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function AdvitiixPlatform() {
-  const [activeRoleIndex, setActiveRoleIndex] = useState(0);
+  const [activeRoleIdx, setActiveRoleIdx] = useState(0);
+  const [flowTab, setFlowTab] = useState<"leave" | "food">("leave");
+  const activeRole = ROLES_DATA[activeRoleIdx];
+  const activeFlowGraph = ADVITIIX_FLOW_GRAPHS[flowTab];
 
-  const activeRole = rolesData[activeRoleIndex];
-
-  return (
-    <main className="min-h-screen bg-[#f7f5f2] text-neutral-950 transition-colors duration-300 dark:bg-[#111111] dark:text-neutral-100">
-      <div className="mx-auto min-h-screen w-full max-w-[1200px] border-x border-black/[0.06] dark:border-white/[0.07]">
-        {/* Navigation Breadcrumb */}
-        <section className="px-6 pb-2 pt-8 sm:px-10 sm:pb-8 sm:pt-10 lg:px-14">
-          <Link
-            to="/"
-            className="group inline-flex items-center gap-2 text-sm text-neutral-400 transition-colors hover:text-neutral-950 dark:hover:text-white">
-            <ArrowLeft
-              size={15}
-              strokeWidth={1.5}
-              className="transition-transform duration-200 group-hover:-translate-x-1"
-            />
-            Back to Home
-          </Link>
-        </section>
-
-        {/* Hero Section */}
-        <section className="px-6 pb-16 pt-6 sm:px-10 sm:pb-24 lg:px-14">
-          {/* Confidential Notice */}
-          <p className="max-w-3xl pb-6 font-mono text-xs uppercase tracking-[0.16em] text-neutral-400 dark:text-neutral-500">
-            Confidential internal product · Proprietary workflows protected under NDA ·
-            UX architecture, 4-role system &amp; wireframes documented
-          </p>
-
-          <div className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.2em] text-neutral-400 sm:text-[13px]">
-            <span className="h-2 w-2 rounded-full bg-neutral-950 dark:bg-white" />
-            Advitiix Management Tool — Portfolio Case Study
-          </div>
-
-          <h1 className="mt-7 max-w-[980px] font-serif text-[42px] leading-[1.0] tracking-[-0.04em] sm:text-[64px] lg:text-[80px]">
-            One connected tool for 4 roles: replacing email, chats, and spreadsheets.
-          </h1>
-
-          <p className="mt-8 max-w-[760px] text-lg leading-8 text-neutral-500 dark:text-neutral-400 sm:text-xl">
-            Advitiix Management Tool is one connected internal system with four
-            role-based apps: Employee, Project Manager, Admin / HR, and Receptionist
-            (Food Tracker). They share one design system, one modular shell, and one
-            set of business rules.
-          </p>
-
-          {/* Meta Grid */}
-          <div className="mt-14 grid grid-cols-2 gap-y-7 border-y border-black/[0.08] py-6 dark:border-white/[0.08] sm:grid-cols-4 sm:py-7">
-            <div className="border-r border-black/[0.06] pr-4 dark:border-white/[0.06]">
-              <p className="text-[10px] uppercase tracking-[0.16em] text-neutral-400 sm:text-[12px]">
-                Role
-              </p>
-              <p className="mt-2 text-[14px] font-medium sm:text-[15px]">
-                Sole Product Designer &amp; Dev
-              </p>
-            </div>
-
-            <div className="border-r border-black/[0.06] px-4 dark:border-white/[0.06]">
-              <p className="text-[10px] uppercase tracking-[0.16em] text-neutral-400 sm:text-[12px]">
-                Company
-              </p>
-              <p className="mt-2 text-[14px] font-medium sm:text-[15px]">
-                Advitiix Technovate (~25 staff)
-              </p>
-            </div>
-
-            <div className="border-r border-black/[0.06] px-4 dark:border-white/[0.06]">
-              <p className="text-[10px] uppercase tracking-[0.16em] text-neutral-400 sm:text-[12px]">
-                Scope
-              </p>
-              <p className="mt-2 text-[14px] font-medium sm:text-[15px]">
-                4 Role Apps (0-to-1)
-              </p>
-            </div>
-
-            <div className="pl-4">
-              <p className="text-[10px] uppercase tracking-[0.16em] text-neutral-400 sm:text-[12px]">
-                Ownership
-              </p>
-              <p className="mt-2 text-[14px] font-medium sm:text-[15px]">
-                UX, IA, Copy &amp; Coded UI
-              </p>
-            </div>
-          </div>
-
-          {/* Hero Interactive Role Wireframe */}
-          <div className="mt-14 overflow-hidden rounded-2xl border border-black/[0.08] bg-white p-2 shadow-2xl dark:border-white/[0.08] dark:bg-[#161616] sm:p-4">
-            <AdvitiixWireframe activeIndex={activeRoleIndex} />
-          </div>
-        </section>
-
-        {/* Section 01: The Problem & Research Discovery */}
-        <section className="border-t border-black/[0.08] px-6 py-20 dark:border-white/[0.08] sm:px-10 sm:py-28 lg:px-14">
-          <div className="flex items-center gap-4 text-xs font-mono uppercase tracking-[0.16em] text-neutral-400">
-            <span>01</span>
-            <span className="h-px w-8 bg-neutral-300 dark:bg-neutral-700" />
-            <span>Context &amp; Problem</span>
-          </div>
-
-          <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-14">
-            <h2 className="font-serif text-3xl leading-[1.08] tracking-[-0.035em] sm:text-5xl">
-              Information was scattered across chat, email, and memory.
-            </h2>
-
-            <div className="space-y-6 text-base leading-7 text-neutral-500 dark:text-neutral-400 sm:text-lg sm:leading-8">
-              <p>
-                Day-to-day operations ran through WhatsApp messages, informal
-                emails, and direct DMs to HR. Simple employee questions—like
-                remaining leave, pending request approvals, or daily lunch
-                counts—required interrupting HR or searching through old threads.
-              </p>
-              <p>
-                Managers approved requests casually in chat without seeing project
-                impact. HR maintained leave balances manually in spreadsheets,
-                causing numbers to drift. Reception had no reliable daily meal
-                headcount, leading to daily food waste and disputed month-end bills.
-              </p>
-              <p className="font-medium text-neutral-950 dark:text-neutral-100">
-                The Goal: Build one trusted single source of truth for leave,
-                attendance, tasks, food, and inventory with role-based depth—keeping
-                employees simple while giving Admin the required control.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 02: The 4 Role-Based Apps Breakdown */}
-        <section className="border-t border-black/[0.08] px-6 py-20 dark:border-white/[0.08] sm:px-10 sm:py-28 lg:px-14">
-          <div className="flex items-center gap-4 text-xs font-mono uppercase tracking-[0.16em] text-neutral-400">
-            <span>02</span>
-            <span className="h-px w-8 bg-neutral-300 dark:bg-neutral-700" />
-            <span>The 4 Role-Based Apps</span>
-          </div>
-
-          <div className="mt-8 max-w-2xl">
-            <h2 className="font-serif text-3xl leading-[1.08] tracking-[-0.035em] sm:text-5xl">
-              One shell. Different depth for each role.
-            </h2>
-            <p className="mt-4 text-neutral-500 dark:text-neutral-400">
-              All four apps share the same navigation order: Dashboard, Attendance,
-              Leave Management, Projects &amp; Tasks, Food, and Inventory.
-            </p>
-          </div>
-
-          {/* Role Switcher Tabs */}
-          <div className="mt-12 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {rolesData.map((role, idx) => (
-              <button
-                key={role.id}
-                type="button"
-                onClick={() => setActiveRoleIndex(idx)}
-                className={`rounded-xl border p-4 text-left transition-all ${
-                  activeRoleIndex === idx
-                    ? "border-neutral-900 bg-neutral-900 text-white shadow-sm dark:border-white dark:bg-white dark:text-neutral-900"
-                    : "border-black/[0.08] bg-white text-neutral-600 hover:border-black/[0.2] dark:border-white/[0.08] dark:bg-[#181818] dark:text-neutral-400 dark:hover:border-white/[0.2]"
-                }`}>
-                <span className="font-mono text-[10px] opacity-70">ROLE 0{idx + 1}</span>
-                <p className="mt-1 truncate text-xs font-bold sm:text-sm">{role.role}</p>
-              </button>
-            ))}
-          </div>
-
-          {/* Active Role Showcase Card */}
-          <div className="mt-6 rounded-2xl border border-black/[0.08] bg-white p-7 shadow-sm dark:border-white/[0.08] dark:bg-[#181818] sm:p-10">
-            <div className="flex flex-col justify-between gap-4 border-b border-black/[0.06] pb-6 dark:border-white/[0.06] sm:flex-row sm:items-center">
-              <div>
-                <span className="font-mono text-xs text-neutral-400 uppercase">
-                  Persona: {activeRole?.persona}
+  const sections: CaseStudySection[] = [
+    {
+      id: "background",
+      title: "Work Background",
+      subtitle: "Replacing fragmented spreadsheets with one 4-role internal operating system.",
+      paragraphs: [
+        "Advitiix Management Tool is a 0-to-1 enterprise web platform built for Advitiix Technovate (~25 staff) to unify Leave Management, Project Tracking, HR Approvals, and Daily Food Kiosk ordering.",
+        "Before this system, employees messaged HR for leave balances, managers tracked sprint blockers in separate docs, and front-desk staff counted lunch orders manually."
+      ],
+      bullets: [
+        {
+          label: "4 Connected Role Shells",
+          text: "Employee App, Project Manager App, Admin / HR App, and Receptionist Food Tracker."
+        },
+        {
+          label: "Transparent Rules",
+          text: "Published project health criteria, non-bypassable leave routing, and exact ₹80/meal billing formulas."
+        }
+      ],
+      media: [
+        {
+          type: "image",
+          src: "/Leave1.png",
+          alt: "Advitiix Leave Balance and Request Interface",
+          contain: true,
+          caption: "Employee leave balance overview and live working-days calculation."
+        }
+      ]
+    },
+    {
+      id: "roles",
+      title: "Four Role Apps",
+      subtitle: "Each persona sees only the decisions and metrics relevant to their job.",
+      paragraphs: [
+        "Instead of cramming every feature into one generic dashboard, I designed four role-scoped views answering each user's primary daily question."
+      ],
+      media: [
+        {
+          type: "custom",
+          render: () => (
+            <div className="rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#131315] p-5 sm:p-7 space-y-5">
+              <div className="flex items-center justify-between flex-wrap gap-3">
+                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#787876]">
+                  ROLE-SCOPED ARCHITECTURE
                 </span>
-                <h3 className="mt-1 text-2xl font-serif">{activeRole?.role}</h3>
+                <div className="flex flex-wrap gap-1.5 rounded-lg bg-black/[0.04] dark:bg-white/[0.06] p-1 font-mono text-xs">
+                  {ROLES_DATA.map((item, idx) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveRoleIdx(idx)}
+                      className={`rounded-md px-3 py-1.5 transition-all ${
+                        activeRoleIdx === idx ? TAB_ACTIVE_CLASS : TAB_INACTIVE_CLASS
+                      }`}>
+                      {item.role}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="rounded-full border border-black/[0.1] px-4 py-1.5 text-xs font-medium text-neutral-600 dark:border-white/[0.15] dark:text-neutral-300">
-                Core Query: "{activeRole?.question}"
+
+              <div className="space-y-4">
+                <div>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-blue-600 dark:text-blue-400 block">
+                    {activeRole.persona}
+                  </span>
+                  <h3 className="font-sans text-xl font-medium text-[#0d0d0d] dark:text-[#f0eeea] mt-0.5">
+                    “{activeRole.question}”
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#525252] dark:text-[#9c9b98] mt-1 leading-relaxed">
+                    {activeRole.summary}
+                  </p>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {activeRole.features.map((feat) => (
+                    <div
+                      key={feat.title}
+                      className="rounded-xl bg-[#f7f5f2] dark:bg-[#1b1b1e] p-4 space-y-1.5">
+                      <h4 className="font-sans text-sm font-medium text-[#0d0d0d] dark:text-[#f0eeea]">
+                        {feat.title}
+                      </h4>
+                      <p className="text-xs text-[#525252] dark:text-[#9c9b98] leading-relaxed">
+                        {feat.detail}
+                      </p>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
+          )
+        },
+        {
+          type: "image",
+          src: "/Leave-userAdmin.png",
+          alt: "Advitiix Employee and Admin Leave Views",
+          contain: true,
+          caption: "Side-by-side Employee request view and Admin / HR approval queue."
+        }
+      ]
+    },
+    {
+      id: "design-thinking",
+      title: "Problem Solving by Screen",
+      subtitle: "How Design Thinking resolved operational bottlenecks across every module.",
+      paragraphs: [
+        "Every screen was designed to remove ambiguity—whether calculating holidays in real time, enforcing manager-first approvals, or locking lunch orders at 10:30 AM."
+      ],
+      media: [
+        {
+          type: "custom",
+          render: () => <ScreenProblemSolving items={ADVITIIX_SCREEN_SOLUTIONS} accent="blue" />
+        }
+      ]
+    },
+    {
+      id: "user-flow",
+      title: "User Flow",
+      subtitle: "Conditional routing for Leave Approvals and 10:30 AM Meal Cutoff.",
+      fullWidth: true,
+      paragraphs: [
+        "Switch between the Leave & Approval Flow (manager-first vs. HR routing based on duration) and the Daily Meal & Billing Flow (10:30 AM cutoff and absence anomaly flagging)."
+      ],
+      media: [
+        {
+          type: "custom",
+          render: () => (
+            <div className="rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#131315] p-5 sm:p-7 space-y-5">
+              <div className="flex items-center justify-between flex-wrap gap-3">
+                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#787876]">
+                  CORE OPERATIONAL FLOWS
+                </span>
+                <div className="flex gap-1.5 rounded-lg bg-black/[0.04] dark:bg-white/[0.06] p-1 font-mono text-xs">
+                  {(
+                    [
+                      { id: "leave", label: "Leave & Approval Flow" },
+                      { id: "food", label: "Meal & Billing Flow" }
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setFlowTab(tab.id)}
+                      className={`rounded-md px-3 py-1.5 transition-all ${
+                        flowTab === tab.id ? TAB_ACTIVE_CLASS : TAB_INACTIVE_CLASS
+                      }`}>
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-            <p className="mt-6 text-base leading-relaxed text-neutral-600 dark:text-neutral-300">
-              {activeRole?.summary}
-            </p>
-
-            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
-              {activeRole?.features.map((feat) => (
+              <UserFlowChart
+                viewBox={activeFlowGraph.viewBox}
+                nodes={activeFlowGraph.nodes}
+                edges={activeFlowGraph.edges}
+                markerId={`adv-arrow-${flowTab}`}
+                accent="blue"
+              />
+            </div>
+          )
+        },
+        {
+          type: "image",
+          src: "/Leave-Userflow.png",
+          alt: "Advitiix Leave Management User Flow",
+          contain: true,
+          caption: "Original system architecture and leave state flow mapping."
+        }
+      ]
+    },
+    {
+      id: "ux-writing",
+      title: "UX Writing & Clarity",
+      subtitle: "Replacing vague corporate statuses with concrete numbers and named owners.",
+      paragraphs: [
+        "Internal tools fail when copy hides accountability. I established four strict microcopy rules across every modal, status badge, and confirmation dialog."
+      ],
+      media: [
+        {
+          type: "custom",
+          render: () => (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {UX_WRITING_RULES.map((item) => (
                 <div
-                  key={feat.title}
-                  className="rounded-xl border border-black/[0.06] bg-neutral-50/80 p-5 dark:border-white/[0.06] dark:bg-[#202020]">
-                  <h4 className="text-sm font-bold text-neutral-900 dark:text-white">
-                    {feat.title}
+                  key={item.rule}
+                  className="rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-white dark:bg-[#131315] p-5 space-y-3">
+                  <h4 className="font-sans text-sm font-medium text-[#0d0d0d] dark:text-[#f0eeea]">
+                    {item.rule}
                   </h4>
-                  <p className="mt-2 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
-                    {feat.detail}
-                  </p>
+                  <div className="rounded-lg bg-rose-500/[0.06] dark:bg-rose-500/[0.08] px-3 py-2 text-xs text-rose-700 dark:text-rose-300">
+                    <span className="font-mono text-[10px] uppercase mr-2">AVOID:</span>
+                    {item.bad}
+                  </div>
+                  <div className="rounded-lg bg-emerald-500/[0.06] dark:bg-emerald-500/[0.08] px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300">
+                    <span className="font-mono text-[10px] uppercase mr-2">USE:</span>
+                    {item.good}
+                  </div>
                 </div>
               ))}
             </div>
-          </div>
-        </section>
-
-        {/* Section 03: UX Writing & Content Design Foundation */}
-        <section className="border-t border-black/[0.08] px-6 py-20 dark:border-white/[0.08] sm:px-10 sm:py-28 lg:px-14">
-          <div className="flex items-center gap-4 text-xs font-mono uppercase tracking-[0.16em] text-neutral-400">
-            <span>03</span>
-            <span className="h-px w-8 bg-neutral-300 dark:bg-neutral-700" />
-            <span>UX Writing Rules</span>
-          </div>
-
-          <div className="mt-8 max-w-2xl">
-            <h2 className="font-serif text-3xl leading-[1.08] tracking-[-0.035em] sm:text-5xl">
-              Voice: clear, calm, and specific.
-            </h2>
-            <p className="mt-4 text-neutral-500 dark:text-neutral-400">
-              Clear rules make clear screens. I wrote strict UX copy guidelines so
-              employees and managers never have to decipher ambiguous states.
-            </p>
-          </div>
-
-          <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2">
-            {uxWritingRules.map((item) => (
-              <div
-                key={item.rule}
-                className="rounded-xl border border-black/[0.08] bg-white p-6 dark:border-white/[0.08] dark:bg-[#181818]">
-                <h4 className="text-sm font-bold">{item.rule}</h4>
-                <div className="mt-4 space-y-2 text-xs">
-                  <div className="rounded bg-neutral-100 p-2.5 text-neutral-400 line-through dark:bg-neutral-800 dark:text-neutral-500">
-                    Instead of: "{item.bad}"
+          )
+        }
+      ]
+    },
+    {
+      id: "outcome",
+      title: "Food Kiosk & Outcome",
+      subtitle: "From daily ₹80 lunch ordering to locked monthly vendor ledgers.",
+      paragraphs: [
+        "Advitiix staff now rely on one trusted dashboard instead of jumping between chat threads and spreadsheets—cutting HR leave follow-ups and eliminating daily lunch ordering waste."
+      ],
+      media: [
+        {
+          type: "custom",
+          caption: "Daily ₹80 meal ordering (10:30 AM cutoff) and Receptionist monthly billing ledger.",
+          render: () => (
+            <div className="rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-[#0e0e10] p-4 sm:p-6 text-[#f0eeea]">
+              <div className="grid gap-4 md:grid-cols-2">
+                {/* Employee Daily Meal Card */}
+                <div className="rounded-xl border border-white/[0.08] bg-[#141417] p-4 space-y-3">
+                  <div className="flex items-center justify-between font-mono text-[10px]">
+                    <span className="text-teal-300 uppercase tracking-[0.16em]">
+                      EMPLOYEE · DAILY MEAL
+                    </span>
+                    <span className="rounded bg-amber-500/15 text-amber-300 px-2 py-0.5">
+                      CUTOFF 10:30 AM
+                    </span>
                   </div>
-                  <div className="rounded border border-black/[0.08] bg-white p-2.5 font-medium text-neutral-900 dark:border-white/[0.1] dark:bg-neutral-900 dark:text-white">
-                    Rule applied: "{item.good}"
+                  <div>
+                    <h4 className="font-sans text-base font-medium text-white">
+                      Today’s Office Lunch · ₹80 / meal
+                    </h4>
+                    <p className="text-xs text-neutral-400 mt-0.5">
+                      Confirm before 10:30 AM. Auto-locks for vendor headcount.
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-center font-mono text-xs text-emerald-300 font-semibold">
+                      Yes · Order Meal
+                    </div>
+                    <div className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-center font-mono text-xs text-neutral-400">
+                      No · Skip Today
+                    </div>
+                  </div>
+                </div>
+
+                {/* Receptionist Headcount & Billing Ledger */}
+                <div className="rounded-xl border border-white/[0.08] bg-[#141417] p-4 space-y-3">
+                  <div className="flex items-center justify-between font-mono text-[10px]">
+                    <span className="text-blue-400 uppercase tracking-[0.16em]">
+                      RECEPTION · BILLING LEDGER
+                    </span>
+                    <span className="text-neutral-400">21 × ₹80 = ₹1,680</span>
+                  </div>
+                  <div className="space-y-1.5 font-mono text-[11px]">
+                    {[
+                      { name: "Confirmed Yes", val: "21 meals", badge: "text-emerald-400" },
+                      { name: "Absent Anomaly", val: "1 flagged", badge: "text-amber-400" },
+                      { name: "Monthly Ledger", val: "Locked · Paid", badge: "text-neutral-300" }
+                    ].map((row) => (
+                      <div
+                        key={row.name}
+                        className="flex items-center justify-between rounded-lg bg-[#101013] border border-white/[0.05] px-3 py-1.5">
+                        <span className="text-neutral-400">{row.name}</span>
+                        <span className={row.badge}>{row.val}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Section 04: Design Principles & Key Learnings */}
-        <section className="border-t border-black/[0.08] px-6 py-20 dark:border-white/[0.08] sm:px-10 sm:py-28 lg:px-14">
-          <div className="flex items-center gap-4 text-xs font-mono uppercase tracking-[0.16em] text-neutral-400">
-            <span>04</span>
-            <span className="h-px w-8 bg-neutral-300 dark:bg-neutral-700" />
-            <span>Key Takeaways</span>
-          </div>
-
-          <div className="mt-8 max-w-2xl">
-            <h2 className="font-serif text-3xl leading-[1.08] tracking-[-0.035em] sm:text-5xl">
-              Reflections from building from 0 to 1.
-            </h2>
-          </div>
-
-          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2">
-            <div className="rounded-2xl border border-black/[0.08] bg-white p-7 dark:border-white/[0.08] dark:bg-[#181818]">
-              <span className="font-mono text-xs text-neutral-400">01</span>
-              <h4 className="mt-2 text-lg font-bold">Write business rules before screens</h4>
-              <p className="mt-3 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-                Defining things like "what counts as overdue" or "when is a bill
-                settled" removed most design debates before drawing a single rectangle.
-              </p>
             </div>
+          )
+        }
+      ]
+    }
+  ];
 
-            <div className="rounded-2xl border border-black/[0.08] bg-white p-7 dark:border-white/[0.08] dark:bg-[#181818]">
-              <span className="font-mono text-xs text-neutral-400">02</span>
-              <h4 className="mt-2 text-lg font-bold">Separate facts that look related</h4>
-              <p className="mt-3 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-                Attendance is not working on a task. Being absent does not mean no
-                meal was ordered. Keeping these signals uncoupled prevented the most
-                common user confusion.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-black/[0.08] bg-white p-7 dark:border-white/[0.08] dark:bg-[#181818]">
-              <span className="font-mono text-xs text-neutral-400">03</span>
-              <h4 className="mt-2 text-lg font-bold">Design for 4 roles with 1 system</h4>
-              <p className="mt-3 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-                A shared shell and unified design tokens allowed the PM, Admin, and
-                Receptionist tools to be prototyped and coded rapidly once the Employee
-                core patterns were tested.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-black/[0.08] bg-white p-7 dark:border-white/[0.08] dark:bg-[#181818]">
-              <span className="font-mono text-xs text-neutral-400">04</span>
-              <h4 className="mt-2 text-lg font-bold">One place instead of three channels</h4>
-              <p className="mt-3 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-                Advitiix staff now rely on one trusted dashboard instead of jumping
-                between WhatsApp threads, emails, and manual follow-ups to HR.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Next Project Footer Bar */}
-        <section className="border-t border-black/[0.08] px-6 py-16 dark:border-white/[0.08] sm:px-10 sm:py-20 lg:px-14">
-          <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-            <div>
-              <p className="text-xs uppercase tracking-[0.18em] text-neutral-400">
-                Next Project · 04
-              </p>
-              <h3 className="mt-2 font-serif text-2xl tracking-[-0.02em] sm:text-3xl">
-                Model Pipeline &amp; AI Dashboards
-              </h3>
-            </div>
-
-            <Link
-              to="/model-pipeline"
-              className="group inline-flex items-center gap-3 rounded-full bg-neutral-950 px-6 py-3.5 text-sm text-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg dark:bg-white dark:text-neutral-950">
-              <span>View Case Study</span>
-              <ArrowUpRight
-                size={16}
-                strokeWidth={1.5}
-                className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              />
-            </Link>
-          </div>
-        </section>
-      </div>
-    </main>
+  return (
+    <EditorialCaseStudy
+      title="Advitiix Management Tool"
+      overview="A 0-to-1 internal operating system for Advitiix Technovate — uniting Employee Leave Management, Project Tracking, HR Approvals, and Daily Food Kiosk billing."
+      meta={[
+        { label: "CLIENT / COMPANY", value: "Advitiix Technovate (~25 Staff)" },
+        { label: "MY ROLE", value: "Sole Product Designer & Frontend Developer" },
+        { label: "PLATFORM", value: "Responsive Enterprise Web App" },
+        { label: "SCOPE", value: "4 Role Apps · Leave, Projects, HR & Food Kiosk" }
+      ]}
+      heroImage="/Leave.png"
+      heroAlt="Advitiix Multi-Role Management Platform Showcase"
+      sections={sections}
+      nextProject={{
+        title: "AI Inspect Cobot 5.2.9",
+        description:
+          "Enterprise industrial AI visual-inspection platform separating Admin model training from Operator floor runs.",
+        image: "",
+        customImage: renderCobotThumb,
+        link: "/model-pipeline"
+      }}
+    />
   );
 }
