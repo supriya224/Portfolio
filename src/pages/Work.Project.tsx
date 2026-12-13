@@ -38,13 +38,13 @@ const ARCHIVE_PROJECTS: ArchiveProject[] = [
     link: "/model-pipeline"
   },
   {
-    id: "advitiix",
+    id: "leave-ops",
     number: "02",
-    title: "Advitiix Multi-Role Management Platform",
+    title: "Leave & Operations Management Platform",
     category: "Enterprise Web App · 0 to 1 Product Design",
     filterCategory: CAT_ENTERPRISE,
     hoverSummary:
-      "Unified management system for Admin, Project Manager, Employee, and Food Kiosk workflows built from the ground up.",
+      "Unified management system for Admin, Project Manager, Employee, and Food Kiosk workflows designed and built from the ground up.",
     image: "/Leave.png",
     link: "/advitiix"
   },

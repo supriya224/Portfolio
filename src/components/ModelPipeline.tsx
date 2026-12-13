@@ -702,7 +702,7 @@ export default function ModelPipeline() {
       heroCustom={renderCobotHero}
       sections={sections}
       nextProject={{
-        title: "Advitiix Multi-Role Platform",
+        title: "Leave & Operations Platform",
         description:
           "0-to-1 enterprise management suite for Admin, Project Manager, Employee, and Food Kiosk workflows.",
         image: "/Leave.png",

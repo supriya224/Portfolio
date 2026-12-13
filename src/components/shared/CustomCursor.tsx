@@ -10,7 +10,7 @@ const ROUTE_CURSOR_LABELS: Record<string, string> = {
   "/fire": "Fire Detection",
   "/volvo": "Volvo Connect",
   "/model-pipeline": "AI Inspect Cobot",
-  "/advitiix": "Advitiix Platform",
+  "/advitiix": "Leave & Ops Platform",
   "/car-3d": "3D Car Design",
   "/finora": "Paymi AI",
   "/food": "Food Safety",

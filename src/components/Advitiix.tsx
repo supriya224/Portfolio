@@ -268,7 +268,7 @@ export default function AdvitiixPlatform() {
       title: "Work Background",
       subtitle: "Replacing fragmented spreadsheets with one 4-role internal operating system.",
       paragraphs: [
-        "Advitiix Management Tool is a 0-to-1 enterprise web platform built for Advitiix Technovate (~25 staff) to unify Leave Management, Project Tracking, HR Approvals, and Daily Food Kiosk ordering.",
+        "This Leave & Operations Management Platform is a 0-to-1 enterprise web system I designed and engineered to unify Leave Management, Project Tracking, HR Approvals, and Daily Food Kiosk ordering for a ~25-person team.",
         "Before this system, employees messaged HR for leave balances, managers tracked sprint blockers in separate docs, and front-desk staff counted lunch orders manually."
       ],
       bullets: [
@@ -285,7 +285,7 @@ export default function AdvitiixPlatform() {
         {
           type: "image",
           src: "/Leave1.png",
-          alt: "Advitiix Leave Balance and Request Interface",
+          alt: "Leave Balance and Request Interface",
           contain: true,
           caption: "Employee leave balance overview and live working-days calculation."
         }
@@ -356,7 +356,7 @@ export default function AdvitiixPlatform() {
         {
           type: "image",
           src: "/Leave-userAdmin.png",
-          alt: "Advitiix Employee and Admin Leave Views",
+          alt: "Employee and Admin Leave Views",
           contain: true,
           caption: "Side-by-side Employee request view and Admin / HR approval queue."
         }
@@ -426,7 +426,7 @@ export default function AdvitiixPlatform() {
         {
           type: "image",
           src: "/Leave-Userflow.png",
-          alt: "Advitiix Leave Management User Flow",
+          alt: "Leave Management User Flow",
           contain: true,
           caption: "Original system architecture and leave state flow mapping."
         }
@@ -471,7 +471,7 @@ export default function AdvitiixPlatform() {
       title: "Food Kiosk & Outcome",
       subtitle: "From daily ₹80 lunch ordering to locked monthly vendor ledgers.",
       paragraphs: [
-        "Advitiix staff now rely on one trusted dashboard instead of jumping between chat threads and spreadsheets—cutting HR leave follow-ups and eliminating daily lunch ordering waste."
+        "Teams now rely on one trusted dashboard instead of jumping between chat threads and spreadsheets—cutting HR leave follow-ups and eliminating daily lunch ordering waste."
       ],
       media: [
         {
@@ -541,16 +541,16 @@ export default function AdvitiixPlatform() {
 
   return (
     <EditorialCaseStudy
-      title="Advitiix Management Tool"
-      overview="A 0-to-1 internal operating system for Advitiix Technovate — uniting Employee Leave Management, Project Tracking, HR Approvals, and Daily Food Kiosk billing."
+      title="Leave & Operations Management Platform"
+      overview="A 0-to-1 workforce operating system I designed and built — uniting Employee Leave Management, Project Tracking, HR Approvals, and Daily Food Kiosk billing."
       meta={[
-        { label: "CLIENT / COMPANY", value: "Advitiix Technovate (~25 Staff)" },
+        { label: "PROJECT TYPE", value: "0-to-1 Product & System Design" },
         { label: "MY ROLE", value: "Sole Product Designer & Frontend Developer" },
         { label: "PLATFORM", value: "Responsive Enterprise Web App" },
         { label: "SCOPE", value: "4 Role Apps · Leave, Projects, HR & Food Kiosk" }
       ]}
       heroImage="/Leave.png"
-      heroAlt="Advitiix Multi-Role Management Platform Showcase"
+      heroAlt="Multi-Role Leave & Operations Management Platform Showcase"
       sections={sections}
       nextProject={{
         title: "AI Inspect Cobot 5.2.9",

@@ -20,9 +20,8 @@ export default function Header() {
   }, []);
 
   const isHomeActive = location.pathname === "/";
-  const isWorksActive =
-    location.pathname === "/selected-work" || location.pathname === "/work";
   const isAboutActive = location.pathname === "/about";
+  const isWorksActive = !isHomeActive && !isAboutActive;
 
   const navItems = [
     { to: "/", label: "Home", icon: HomeIcon, active: isHomeActive },
